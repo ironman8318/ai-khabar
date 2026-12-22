@@ -12,7 +12,7 @@ from collect import LABELS
 
 SITE = Path(__file__).parent / "site"
 # Your GoatCounter code: the first part of https://CODE.goatcounter.com. Empty means visits are not counted.
-COUNTER = ""
+COUNTER = "tejendra"
 TOPICS = {
     "models": "New AI models and what they can do.",
     "research": "What scientists and labs are finding out.",
