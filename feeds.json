@@ -13,16 +13,16 @@
   {"name": "TechCrunch layoffs", "source": "TechCrunch", "url": "https://techcrunch.com/tag/layoffs/feed/", "ai_only": false, "layoffs": true},
   {"name": "ETHRWorld", "url": "https://hr.economictimes.indiatimes.com/rss/topstories", "ai_only": false},
 
-  {"name": "OpenAI", "official": true, "url": "https://openai.com/news/rss.xml", "ai_only": true, "max": 40},
-  {"name": "Google DeepMind", "official": true, "url": "https://deepmind.google/blog/rss.xml", "ai_only": true, "max": 40},
-  {"name": "Mistral AI", "official": true, "url": "https://mistral.ai/news/rss", "ai_only": true, "max": 40},
-  {"name": "Hugging Face", "official": true, "url": "https://huggingface.co/blog/feed.xml", "ai_only": true, "max": 40},
-  {"name": "NVIDIA", "official": true, "url": "https://blogs.nvidia.com/feed/", "ai_only": false},
-  {"name": "AWS Machine Learning", "official": true, "url": "https://aws.amazon.com/blogs/machine-learning/feed/", "ai_only": true, "max": 20, "hint": "tools"},
+  {"name": "OpenAI", "official": "company", "url": "https://openai.com/news/rss.xml", "ai_only": true, "max": 40},
+  {"name": "Google DeepMind", "official": "company", "url": "https://deepmind.google/blog/rss.xml", "ai_only": true, "max": 40},
+  {"name": "Mistral AI", "official": "company", "url": "https://mistral.ai/news/rss", "ai_only": true, "max": 40},
+  {"name": "Hugging Face", "official": "company", "url": "https://huggingface.co/blog/feed.xml", "ai_only": true, "max": 40},
+  {"name": "NVIDIA", "official": "company", "url": "https://blogs.nvidia.com/feed/", "ai_only": false},
+  {"name": "AWS Machine Learning", "official": "company", "url": "https://aws.amazon.com/blogs/machine-learning/feed/", "ai_only": true, "max": 20, "hint": "tools"},
 
-  {"name": "Google Research", "official": true, "url": "https://research.google/blog/rss/", "ai_only": false, "hint": "research"},
-  {"name": "Microsoft Research", "official": true, "url": "https://www.microsoft.com/en-us/research/feed/", "ai_only": false, "hint": "research"},
-  {"name": "MIT News", "official": true, "url": "https://news.mit.edu/rss/topic/artificial-intelligence2", "ai_only": true, "hint": "research"},
-  {"name": "Berkeley AI Research", "official": true, "url": "https://bair.berkeley.edu/blog/feed.xml", "ai_only": true, "hint": "research"},
+  {"name": "Google Research", "official": "company", "url": "https://research.google/blog/rss/", "ai_only": false, "hint": "research"},
+  {"name": "Microsoft Research", "official": "company", "url": "https://www.microsoft.com/en-us/research/feed/", "ai_only": false, "hint": "research"},
+  {"name": "MIT News", "official": "university", "url": "https://news.mit.edu/rss/topic/artificial-intelligence2", "ai_only": true, "hint": "research"},
+  {"name": "Berkeley AI Research", "official": "university", "url": "https://bair.berkeley.edu/blog/feed.xml", "ai_only": true, "hint": "research"},
   {"name": "arXiv", "url": "https://rss.arxiv.org/rss/cs.AI", "ai_only": true, "max": 25, "force": "research"}
 ]

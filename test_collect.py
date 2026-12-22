@@ -1,4 +1,5 @@
 """Run: python -m unittest"""
+import json
 import unittest
 
 import collect as c
@@ -60,18 +61,61 @@ class Tests(unittest.TestCase):
         ]:
             self.assertEqual(len(c.group_stories([story(a, "A"), story(b, "B")])), 2, a)
 
+    def test_opposite_or_different_events_never_merge(self):
+        for a, b in [
+            ("Judge dismisses Musk lawsuit against OpenAI", "Judge allows Musk lawsuit against OpenAI"),
+            ("TCS partners with OpenAI on data centre", "Infosys partners with OpenAI on data centre"),
+            ("EU delays AI Act rules for startups", "EU enforces AI Act rules for startups"),
+            ("Sarvam raises $40M to build Indian language models", "Sarvam raises $90M to build Indian language models"),
+            ("OpenAI will launch its phone in 2027", "OpenAI will not launch its phone in 2027"),
+            ("New York Times sues OpenAI over copyright", "New York Times settles with OpenAI over copyright"),
+        ]:
+            self.assertEqual(len(c.group_stories([story(a, "A"), story(b, "B")])), 2, a)
+
+    def test_no_article_is_lost_and_old_bad_groups_come_apart(self):
+        bad = story("EU delays AI Act rules for startups", "A")
+        bad["also"] = [story("EU enforces AI Act rules for startups", "B")]
+        self.assertEqual(len(c.group_stories([bad])), 2)
+        many = [story(f"Nvidia unveils Rubin chip for laptops part {n}", src) for n in "xyz" for src in "ABC"]
+        out = c.group_stories(many)
+        self.assertEqual(sum(1 + len(s["also"]) for s in out), len(many))
+
+    def test_publisher_correction_replaces_old_headline(self):
+        feed = [{"name": "A", "url": "a", "ai_only": True}]
+        first, _ = c.collect(feed, now=NOW, get=lambda u: rss(("AI firm X commits fraud", "https://a.com/1", "x")))
+        later, _ = c.collect(feed, first, now=NOW + 3600, get=lambda u: rss(("Correction: AI firm X cleared", "https://a.com/1", "x")))
+        self.assertEqual([(s["title"], s["time"]) for s in later], [("Correction: AI firm X cleared", NOW)])
+
+    def test_bad_link_and_paid_posts_are_skipped(self):
+        got = c.parse_feed({"name": "A", "url": "a", "ai_only": True}, rss(
+            ("Broken", "http://[bad", "x"), ("Robot demo", "https://a.com/2", "Brought to you by RobotCo"), ("Fine", "https://a.com/3", "x")), NOW)
+        self.assertEqual([s["title"] for s in got], ["Fine"])
+
+    def test_company_posts_are_limited(self):
+        posts = [story(f"Post {n}", "Lab", NOW - n) for n in range(20)] + [story("News", "A")]
+        self.assertEqual(len(c.limit_companies(posts, {"Lab"})), 7)
+
     def test_story_of_the_day(self):
-        small, big = story("Small", "A", NOW - 60), story("Big", "A", NOW - 7200)
-        big["also"] = [story("Big too", "B")]
-        first = c.pick_daily([small, big], [], NOW)
-        self.assertEqual((first[0]["title"], first[0]["day"]), ("Big", c.day_of(NOW)))
-        rival = story("Rival", "C")
-        rival["also"] = [story("r", "D"), story("r", "E")]
-        self.assertEqual(c.pick_daily([rival, big], first, NOW)[0]["title"], "Big")  # not clearly bigger
-        rival["also"].append(story("r", "F"))
-        self.assertEqual(c.pick_daily([rival, big], first, NOW)[0]["title"], "Rival")
-        tomorrow = c.pick_daily([small, big], first, NOW + 86400)
-        self.assertEqual([p["title"] for p in tomorrow], ["Small", "Big"])  # never the same pick twice
+        def big(title, *others, t=NOW - 7200):
+            s = story(title, "A", t)
+            s["also"] = [story(title + " " + o, o) for o in others]
+            return s
+        pick = lambda stories, old=(), now=NOW: [(p["title"], p["newsrooms"]) for p in c.pick_daily(stories, old, now, {"Lab"})]
+        self.assertEqual(pick([story("Small", "A"), big("Advert", "Lab")]), [])  # a company blog is not coverage
+        self.assertEqual(pick([story("Small", "A"), big("Main", "B", "Lab")]), [("Main", 2)])
+        first = c.pick_daily([big("Main", "B")], [], NOW, {"Lab"})
+        self.assertEqual(pick([big("Rival", "C", "D"), big("Main", "B")], first), [("Main", 2)])  # not clearly bigger
+        self.assertEqual(pick([big("Rival", "C", "D", "E"), big("Main", "B")], first), [("Rival", 4)])
+        # A quiet next day keeps showing the last pick instead of promoting a one-site story.
+        self.assertEqual(pick([story("Small", "A", NOW + 86000), big("Main", "B")], first, NOW + 86400), [("Main", 2)])
+
+    def test_categories_on_labelled_headlines(self):
+        rows = json.loads((c.ROOT / "labelled_headlines.json").read_text(encoding="utf-8"))
+        feeds = json.loads((c.ROOT / "feeds.json").read_text(encoding="utf-8"))
+        hint = {f.get("source", f["name"]): f.get("hint") for f in feeds}
+        got = [c.categorise(r["title"], r["snippet"], hint.get(r["source"])) for r in rows]
+        self.assertGreaterEqual(sum(g[0] in r["ok"] for g, r in zip(got, rows)) / len(rows), 0.9)
+        self.assertGreaterEqual(sum(("india" in g) == r["india"] for g, r in zip(got, rows)) / len(rows), 0.95)
 
     def test_layoffs(self):
         for title, want in [("Vanta lays off 16% of staff", True), ("Company cuts 400 jobs", True), ("Flock to lay off 28% of its staff", True),

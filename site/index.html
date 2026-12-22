@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#151514);--ink:light-dark(#111,#f5f5f0);--soft:light-dark(#595954,#b3b3ab);--card:light-dark(#f3f3ee,#232321);--line:light-dark(#dcdcd6,#383835);--hot:#ffe600;--k:#111;
---models:#8fb0ff;--research:#4fdcc0;--business:#97e35f;--policy:#ff8674;--tools:#7ad7ff;--chips:#c8a6ff;--robotics:#ff9ccf;--india:#ffb454;--other:#cfcfc9;--all:#ffe600;--layoffs:#ff5a47;--student:#4fdcc0;--tech:#8fb0ff;--office:#ff9ccf}
+--models:#8fb0ff;--research:#4fdcc0;--business:#97e35f;--policy:#ff8674;--tools:#7ad7ff;--chips:#c8a6ff;--robotics:#ff9ccf;--india:#ffb454;--other:#cfcfc9;--foryou:#ffe600;--all:#ffe600;--layoffs:#ff5a47;--student:#4fdcc0;--tech:#8fb0ff;--office:#ff9ccf}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{scroll-behavior:smooth}
@@ -40,7 +40,9 @@ h1,h2,.big{font-stretch:75%;font-weight:850;letter-spacing:-.01em;line-height:1}
 
 /* story of the day */
 .hero{background:var(--hot);color:var(--k);padding-block:18px clamp(28px,4vw,52px);overflow:hidden}
-.hero .meta{color:#3a3700}
+.hero .meta{color:#3a3700}.short{display:none;font-size:15px;margin-top:10px;line-height:1.9}.short a{text-decoration:underline;text-underline-offset:3px;padding-block:6px}
+.late{background:#111;color:#fff;border-radius:12px;padding:12px 16px;margin-top:14px;font-weight:600}
+.co{background:transparent;border:1px solid currentColor;color:var(--soft)}.row.hot .co{background:transparent;color:var(--k)}
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 20px}
 h1{font-size:32px;font-weight:900}
 .day1{display:grid;grid-template-columns:1fr 200px;gap:20px 48px;align-items:center;margin-top:clamp(24px,4vw,48px)}
@@ -63,7 +65,8 @@ h1{font-size:32px;font-weight:900}
 .past .big{font-size:23px;font-weight:800;line-height:1.05}.past span{font-size:14px}
 
 /* picks for each kind of reader */
-.you{background:var(--c);color:var(--k);padding-block:28px 32px;transition:background .25s}
+.you{--p:clamp(16px,3vw,36px);background:var(--c);color:var(--k);border-radius:22px;padding:28px var(--p);margin-block:22px;overflow:hidden;transition:background .25s}
+.you+.row{border-top:0}
 .you h2{font-size:clamp(32px,4.6vw,56px)}
 .who{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
 .who button{min-height:48px;padding:0 18px;border:2px solid #111;border-radius:99px;background:transparent;color:#111;font-weight:650;cursor:pointer}
@@ -119,11 +122,14 @@ footer p{max-width:78ch}footer p+p{margin-top:10px;color:#c4c4bd}
 @media(max-width:760px){
  .day1{grid-template-columns:1fr;position:relative;margin-top:22px}.badge{width:112px;height:112px;position:absolute;right:-6px;top:-14px}
  .day1 .first{min-height:92px;padding-right:120px;display:flex;align-items:flex-start;flex-wrap:wrap}.day1 h2{margin-top:0;font-size:clamp(36px,11.2vw,60px)}.day1 .say{font-size:17px}
- .takes,.cards,.picks{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);scroll-padding-inline:max(5vw,16px)}
- .takes a,.past a{flex:0 0 72%;scroll-snap-align:start}
+ .picks{margin-inline:calc(-1*var(--p))!important;padding-inline:var(--p)!important;scroll-padding-inline:var(--p)!important}
+ .takes,.day1 .say,.hero .sub{display:none}.short{display:block}.hero{padding-bottom:22px}nav{margin-top:6px}
+ .cards,.picks{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);scroll-padding-inline:max(5vw,16px)}
+ .past a{flex:0 0 72%;scroll-snap-align:start}
  .picks li{flex:0 0 80%;scroll-snap-align:start}.picks li:nth-child(-n+2) h3{font-size:20px}.who button{flex:1 1 auto}.lay ul{grid-template-columns:1fr}
  .row{grid-template-columns:1fr}.row .side{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;text-align:left;order:-1}.tags{order:-1}
- .row h3{font-size:19px}.day{font-size:38px;padding-top:30px}select{flex:1 1 100%}
+ .row h3{font-size:19px}.day{font-size:38px;padding-top:30px}input{flex:1 1 0}select{flex:0 0 38%;padding:0 8px}.find{flex-wrap:nowrap;padding-top:4px}
+ .row p:not(.also){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.also{line-height:2}.also a{padding-block:7px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.tick>div{overflow-x:auto}}
 </style>
@@ -132,9 +138,9 @@ footer p{max-width:78ch}footer p+p{margin-top:10px;color:#c4c4bd}
 <div class="tick" id="tick" hidden><button id="pause" aria-label="Pause the ticker"><svg viewBox="0 0 16 16"><path id="glyph" d="M3 2h3v12H3zM10 2h3v12h-3z"/></svg></button><div><div class="run" id="run"></div></div></div>
 <header class="band hero"><div class="in">
  <div class="bar"><h1><a href="#all">AI Khabar</a></h1><p class="meta" id="updated">Loading the latest AI news</p></div>
+ <p class="late" id="late" role="status" hidden></p>
  <section id="top" aria-label="Story of the day" hidden></section>
 </div></header>
-<section class="band you" id="you" aria-label="Picked for you" hidden><div class="in"><h2>What do you need to know?</h2><div class="who" id="who"></div><ol class="picks" id="picks"></ol><p class="fine">Stories are picked automatically. Tips are general advice for the topic, not from the publisher.</p></div></section>
 <nav class="band" aria-label="Categories"><div class="in tabs" id="tabs"></div></nav>
 <main class="band"><div class="in">
  <section class="lay" id="lay" aria-label="Layoff counter" hidden></section>
@@ -143,7 +149,8 @@ footer p{max-width:78ch}footer p+p{margin-top:10px;color:#c4c4bd}
  <div class="more"><button id="more" hidden>Show more stories</button></div>
 </div></main>
 <section class="band past" id="past" aria-label="Earlier stories of the day" hidden></section>
-<footer class="band"><div class="in"><p>AI Khabar links to the original publishers, who own their headlines and articles.</p><p>The story of the day is the one most publishers are covering. Categories are assigned automatically, so a few will be off.</p><p id="sources"></p></div></footer>
+<template id="youbox"><section class="you" id="you" aria-label="Picked for you"><h2>What do you need to know?</h2><div class="who" id="who"></div><ol class="picks" id="picks"></ol><p class="fine">Stories are picked automatically. Tips are general advice for the topic, not from the publisher.</p></section></template>
+<footer class="band"><div class="in"><p>AI Khabar links to the original publishers, who own their headlines and articles.</p><p>The story of the day is the one most news sites are covering. Company blogs do not count. Categories are assigned automatically, so a few will be off.</p><p id="sources"></p><p>Spotted a mistake, or are you a publisher who wants a story changed or removed? <a href="https://github.com/ironman8318/ai-khabar/issues/new" style="text-decoration:underline">Report it here</a>.</p></div></footer>
 <script>
 {
 const $ = id => document.getElementById(id), PAGE = 50;
@@ -161,7 +168,10 @@ const dayName = (d, short) => {
   return diff <= 0 ? 'Today' : diff === 1 ? 'Yesterday' : d.toLocaleDateString('en-IN', { weekday: short ? 'short' : 'long', day: 'numeric', month: short ? 'short' : 'long' });
 };
 const localDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-const sites = n => n === 1 ? '1 site' : n + ' sites';
+const sites = n => n === 1 ? '1 news site' : n + ' news sites';
+const company = s => (data.companies || []).includes(s.source);
+const rooms = s => [s, ...s.also].filter(a => !company(a)).length;
+const filtered = () => $('q').value.trim() || $('src').value;
 
 // Layoffs unrelated to AI live only in their own tab.
 const only = s => s.cats[0] === 'layoffs';
@@ -180,38 +190,39 @@ function badge(n) {
   return mk('svg', { class: 'badge', viewBox: '0 0 200 200', 'aria-hidden': 'true' },
     mk('g', { class: 'ring' }, mk('polygon', { points: pts, fill: '#e8352b' }), mk('path', { id: 'arc', d: 'M100 100m-66 0a66 66 0 1 1 132 0a66 66 0 1 1 -132 0', fill: 'none' }), mk('text', { 'font-size': 19, 'font-weight': 700 }, on)),
     mk('text', { x: 100, y: 114, 'text-anchor': 'middle', 'font-size': 62, 'font-weight': 900 }, String(n)),
-    mk('text', { x: 100, y: 134, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 600 }, n === 1 ? 'site' : 'sites'));
+    mk('text', { x: 100, y: 134, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 600 }, 'news sites'));
 }
 
 function drawDaily() {
   const [now, ...old] = data.daily || [];
   $('top').hidden = $('past').hidden = true;
   if (!now) return;
-  const n = 1 + now.also.length, main = el('div', '', el('div', 'first', el('span', 'tag', 'Story of the day, ' + localDay(now.day).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' }))),
-    el('h2', '', link(now.url, now.title)), now.snippet ? el('p', 'say', now.snippet) : null, el('p', 'meta', `${now.source}, ${ago(now.time)}`));
-  main.lastChild.style.marginTop = '12px';
+  const n = now.newsrooms, main = el('div', '', el('div', 'first', el('span', 'tag', 'Story of the day, ' + localDay(now.day).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' }))),
+    el('h2', '', link(now.url, now.title)), now.snippet ? el('p', 'say', now.snippet) : null, el('p', 'meta', `${now.source}, ${ago(now.time)}`), now.also.length ? el('p', 'short', 'Also at ', ...now.also.flatMap((a, i) => [i ? ', ' : '', link(a.url, a.source)])) : null);
   $('top').replaceChildren(el('div', 'day1', main, badge(n)));
-  if (now.also.length) $('top').append(el('h3', 'sub', 'How others are telling it'), el('div', 'takes', ...now.also.slice(0, 6).map(a => link(a.url, el('span', '', a.title), el('b', '', a.source)))));
+  if (now.also.length) $('top').append(el('h3', 'sub', 'How others are telling it'), el('div', 'takes', ...now.also.slice(0, 6).map(a => link(a.url, el('span', '', a.title), el('b', '', a.source + (company(a) ? ' (company post)' : ''))))));
   $('top').hidden = false;
   if (old.length) {
-    $('past').replaceChildren(el('div', 'in', el('h3', 'sub', 'Earlier stories of the day'), el('div', 'cards', ...old.slice(0, 5).map(p => tint(link(p.url, el('span', 'big', p.title), el('span', '', `${dayName(localDay(p.day), true)}, ${sites(1 + p.also.length)}`)), p.cats[0])))));
+    $('past').replaceChildren(el('div', 'in', el('h3', 'sub', 'Earlier stories of the day'), el('div', 'cards', ...old.slice(0, 5).map(p => tint(link(p.url, el('span', 'big', p.title), el('span', '', `${dayName(localDay(p.day), true)}, ${sites(p.newsrooms)}`)), p.cats[0])))));
     $('past').hidden = false;
   }
 }
 
+const you = $('youbox').content.firstElementChild, inYou = id => you.querySelector('#' + id);
+let hasPicks = false;
 function drawYou() {
   const all = data.readers || {}, ids = Object.keys(all).filter(id => all[id].picks.length);
-  $('you').hidden = !ids.length;
-  if (!ids.length) return;
+  hasPicks = ids.length > 0;
+  if (!hasPicks) return;
   let who = null;
   try { who = localStorage.getItem('reader'); } catch {}
   if (!ids.includes(who)) who = ids[0];
   const show = id => {
-    $('you').style.setProperty('--c', `var(--${id})`);
-    for (const b of $('who').children) b.setAttribute('aria-pressed', String(b.dataset.id === id));
-    $('picks').replaceChildren(...all[id].picks.map(p => el('li', '', el('p', 'meta', `${p.topic}. ${p.source}, ${ago(p.time)}`), el('h3', '', link(p.url, p.title)), el('p', 'why', p.why), el('p', 'do', el('b', '', 'Do this: '), p.do))));
+    you.style.setProperty('--c', `var(--${id})`);
+    for (const b of inYou('who').children) b.setAttribute('aria-pressed', String(b.dataset.id === id));
+    inYou('picks').replaceChildren(...all[id].picks.map(p => el('li', '', el('p', 'meta', `${p.topic}. ${p.source}, ${ago(p.time)}`), el('h3', '', link(p.url, p.title)), el('p', 'why', p.why), el('p', 'do', el('b', '', 'Do this: '), p.do))));
   };
-  $('who').replaceChildren(...ids.map(id => { const b = el('button', '', all[id].label); b.type = 'button'; b.dataset.id = id; b.addEventListener('click', () => { show(id); try { localStorage.setItem('reader', id); } catch {} }); return b; }));
+  inYou('who').replaceChildren(...ids.map(id => { const b = el('button', '', all[id].label); b.type = 'button'; b.dataset.id = id; b.addEventListener('click', () => { show(id); try { localStorage.setItem('reader', id); } catch {} }); return b; }));
   show(who);
 }
 
@@ -235,7 +246,7 @@ function drawLayoffs() {
 }
 
 function drawTicker() {
-  const items = data.stories.filter(s => s.source !== 'arXiv' && !only(s)).slice(0, 14), copy = hide => {
+  const items = data.stories.filter(s => s.source !== 'arXiv' && !only(s) && !company(s)).slice(0, 14), copy = hide => {
     const ul = el('ul', '', ...items.map(s => { const a = link(s.url, s.title); if (hide) a.tabIndex = -1; return tint(el('li', '', a), s.cats[0]); }));
     if (hide) ul.setAttribute('aria-hidden', 'true');
     return ul;
@@ -246,24 +257,27 @@ function drawTicker() {
 
 function drawTabs() {
   const pool = data.stories.filter(s => matches(s, true));
-  $('tabs').replaceChildren(...[['all', 'All'], ...Object.entries(data.categories)].map(([id, name]) => {
-    const a = el('a', '', name, el('span', '', String(id === 'all' ? pool.filter(s => !only(s)).length : pool.filter(s => s.cats.includes(id)).length)));
+  $('tabs').replaceChildren(...[['all', 'All'], ...(hasPicks ? [['foryou', 'For you']] : []), ...Object.entries(data.categories)].map(([id, name]) => {
+    const a = el('a', '', name, id === 'foryou' ? null : el('span', '', String(id === 'all' ? pool.filter(s => !only(s)).length : pool.filter(s => s.cats.includes(id)).length)));
     a.href = '#' + id; a.style.setProperty('--c', `var(--${id})`); if (id === cat) a.setAttribute('aria-current', 'page');
     return a;
   }));
 }
 
 function drawList() {
-  const found = data.stories.filter(s => matches(s)), out = [];
-  let day = '';
+  const picksOnly = cat === 'foryou', found = picksOnly ? [] : data.stories.filter(s => matches(s)), out = [];
+  document.querySelector('.find').hidden = picksOnly;
+  if (picksOnly) out.push(you);
+  let day = '', n = 0;
   for (const s of found.slice(0, shown)) {
+    if (n++ === 5 && cat === 'all' && hasPicks && !filtered()) out.push(you);
     const d = dayName(new Date(s.time * 1000));
     if (d !== day) out.push(el('h2', 'day', day = d));
     const also = s.also.length ? el('p', 'also', 'Also at ', ...s.also.flatMap((a, i) => { const l = link(a.url, a.source); l.title = a.title; return [i ? ', ' : '', l]; })) : null;
-    out.push(tint(el('article', s.also.length > 1 ? 'row hot' : 'row', el('div', '', el('h3', '', link(s.url, s.title)), s.snippet ? el('p', '', s.snippet) : null, also),
-      el('div', 'side', el('div', 'tags', ...s.cats.map(tag)), el('span', 'meta', `${s.source}, ${ago(s.time)}`))), s.cats[0]));
+    out.push(tint(el('article', rooms(s) > 2 ? 'row hot' : 'row', el('div', '', el('h3', '', link(s.url, s.title)), s.snippet ? el('p', '', s.snippet) : null, also),
+      el('div', 'side', el('div', 'tags', ...s.cats.map(tag), company(s) ? el('span', 'tag co', 'Company post') : null), el('span', 'meta', `${s.source}, ${ago(s.time)}`))), s.cats[0]));
   }
-  if (!found.length) out.push(el('p', 'empty', data.stories.length ? 'No stories match. Try another word, source or category.' : 'No stories yet. They appear after the first update runs.'));
+  if (!found.length && !picksOnly) out.push(el('p', 'empty', data.stories.length ? 'No stories match. Try another word, source or category.' : 'No stories yet. They appear after the first update runs.'));
   $('list').replaceChildren(...out);
   $('more').hidden = found.length <= shown;
 }
@@ -271,7 +285,7 @@ const draw = () => { drawTabs(); drawList(); };
 
 function route(jump) {
   const id = location.hash.slice(1);
-  cat = data.categories[id] ? id : 'all'; draw(); drawLayoffs();
+  cat = data.categories[id] || (id === 'foryou' && hasPicks) ? id : 'all'; draw(); drawLayoffs();
   const cur = $('tabs').querySelector('[aria-current]');
   if (cur) $('tabs').scrollLeft = cur.offsetLeft - 40;
   // A category opens on its own stories, not on the front page above them.
@@ -279,7 +293,14 @@ function route(jump) {
   else if (jump) scrollTo({ top: 0 });
 }
 addEventListener('hashchange', () => { shown = PAGE; route(true); });
-$('q').addEventListener('input', () => { shown = PAGE; draw(); });
+// The logo and "All" always bring back the full front page, even when the address has not changed.
+document.addEventListener('click', e => {
+  if (!e.target.closest('a[href="#all"]')) return;
+  const same = cat === 'all';
+  $('q').value = $('src').value = '';
+  if (same) { e.preventDefault(); route(true); }
+});
+$('q').addEventListener('input', () => { shown = PAGE; draw(); if ($('q').value.length === 1) scrollTo({ top: document.querySelector('.find').getBoundingClientRect().top + scrollY - 76 }); });
 $('src').addEventListener('change', () => { shown = PAGE; draw(); });
 $('more').addEventListener('click', () => { shown += PAGE; drawList(); });
 $('pause').addEventListener('click', () => {
@@ -300,6 +321,9 @@ async function load() {
   data = fresh;
   const names = [...new Set(data.stories.flatMap(s => [s.source, ...s.also.map(a => a.source)]))].sort(), pick = $('src').value;
   $('updated').textContent = `${data.stories.length} stories from ${names.length} sources, updated ${ago(data.updated)}`;
+  const hours = (Date.now() / 1000 - data.updated) / 3600;
+  $('late').hidden = hours < 4;
+  $('late').textContent = `Updates are running late. The newest stories here were collected ${ago(data.updated)}.`;
   if (data.updated === last) return; // nothing new, so leave the reader's place alone
   last = data.updated;
   $('src').replaceChildren(new Option('All sources', ''), ...names.map(n => new Option(n, n)));

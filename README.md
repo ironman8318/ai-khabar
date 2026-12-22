@@ -8,7 +8,7 @@ A website that collects AI news from RSS feeds every hour, sorts it into categor
 2. Open **Settings > Pages** and set **Source** to **GitHub Actions**.
 3. Open **Actions > Update news > Run workflow**.
 
-The site appears at `https://ironman8318.github.io/ai-khabar/` and then updates itself every hour. GitHub sometimes runs scheduled jobs late.
+The site appears at `https://ironman8318.github.io/ai-khabar/` and then updates itself about every hour. GitHub sometimes delays or skips a scheduled run, so there are two slots an hour. If the news is more than 4 hours old, the site says so.
 
 ## Change things
 
@@ -23,9 +23,15 @@ In `feeds.json`, set `ai_only` to `false` for a feed that also carries other new
 
 ## Story of the day
 
-Each day (India time) the site picks the story that most publishers are covering, and keeps the past week's picks. Today's pick changes only if another story gets at least two more publishers. The rules are in `pick_daily` in `collect.py`. Reports of the same event are grouped by `group_stories`.
+Each day (India time) the site picks the story that most news sites are covering, and keeps the past week's picks. Company blogs do not count. A story needs at least two news sites, so on a quiet day the last pick stays up. Today's pick changes only if another story gets at least two more news sites. The rules are in `pick_daily` in `collect.py`. Reports of the same event are grouped by `group_stories`.
 
-Feeds marked `official` are a company's or lab's own posts. When a newsroom covers the same news, its headline leads.
+Two reports are never joined if they name different companies, give different figures or say opposite things (`conflict` in `collect.py`).
+
+Feeds marked `official` are a company's or university's own posts. When a newsroom covers the same news, its headline leads. Only the newest 6 posts per company are kept, and they carry a "Company post" label.
+
+## Checking the categories
+
+`labelled_headlines.json` holds 176 real headlines with their correct categories. The tests fail if fewer than 90% come out right, so add headlines there when you change the rules.
 
 ## Picks for students, tech and non-tech workers
 
@@ -47,7 +53,7 @@ Then open http://localhost:8000. Run the tests with `python -m unittest`.
 
 ## If a source stops working
 
-The run log under **Actions** lists every feed as `ok` or `FAILED`. A failed feed is skipped and the others carry on.
+The run log under **Actions** lists every feed as `ok` or `FAILED`. A failed feed is skipped and the others carry on. If more than 30% fail, the run is marked failed after publishing and GitHub emails you (`health.py`).
 
 ## Content rules
 
