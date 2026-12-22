@@ -26,6 +26,7 @@ TOPICS = {
 # (folder, view, category, heading, one line under it)
 PAGES = [
     ("", "home", "", "AI Khabar", "AI news from many sources, sorted and updated through the day."),
+    ("today", "today", "", "Today in 5", "Five AI stories in plain English. Swipe through them in two minutes."),
     ("latest", "list", "all", "Latest", "Every story, newest first."),
     ("for-you", "foryou", "", "For you", "Five stories that matter to you, and what to do about them."),
     ("india", "list", "india", "India", "AI news from India and about India."),
@@ -43,7 +44,7 @@ ICONS = {
     "topics": '<path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/>',
     "search": '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
 }
-MENU = [("", "Home"), ("latest", "Latest"), ("for-you", "For you"), ("india", "India"), ("layoffs", "Layoffs"), ("topics", "Topics")]
+MENU = [("", "Home"), ("today", "Today in 5"), ("latest", "Latest"), ("for-you", "For you"), ("india", "India"), ("layoffs", "Layoffs"), ("topics", "Topics")]
 
 
 def asset(name):
@@ -60,10 +61,10 @@ def page(folder, view, cat, heading, line):
     section = folder.split("/")[0]
     here = lambda f: ' aria-current="page"' if f == section else ""
     top = "".join(f'<a href="{root}{f + "/" if f else ""}"{here(f)}>{name}</a>' for f, name in MENU)
-    # Layoffs is one tap away on the home and Topics pages, which keeps the phone bar to five items.
-    bar = "".join(f'<a href="{root}{f + "/" if f else ""}"{here(f)}>{icon(f or "home")}{name}</a>' for f, name in MENU if f != "layoffs")
+    # Today in 5 and Layoffs are one tap away on the home page, which keeps the phone bar to five items.
+    bar = "".join(f'<a href="{root}{f + "/" if f else ""}"{here(f)}>{icon(f or "home")}{name}</a>' for f, name in MENU if f not in ("layoffs", "today"))
     title = "AI Khabar" if view == "home" else f"{heading} | AI Khabar"
-    head = "" if view == "home" else f'<div class="head"><div class="in"><h1>{html.escape(heading)}</h1><p>{html.escape(line)}</p></div></div>\n'
+    head = "" if view == "home" else '<h1 class="hide">Today in 5</h1>\n' if view == "today" else f'<div class="head"><div class="in"><h1>{html.escape(heading)}</h1><p>{html.escape(line)}</p></div></div>\n'
     counter = f'\n<script data-goatcounter="https://{COUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if COUNTER else ""
     privacy = "<p>Visits are counted without cookies, using GoatCounter.</p>" if COUNTER else ""
     return f'''<!doctype html>

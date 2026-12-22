@@ -5,7 +5,7 @@ const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (c
 const link = (url, ...kids) => { const a = el('a', '', ...kids); if (/^https?:\/\//i.test(url)) a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; };
 const door = (path, cls, ...kids) => { const a = el('a', cls, ...kids); a.href = root + path; return a; };
 const tint = (n, c) => { n.style.setProperty('--c', `var(--${c})`); return n; };
-let data, cuts = null, last = 0;
+let data, cuts = null, brief = null, last = 0;
 
 const ago = t => { const m = Math.max(1, Math.round((Date.now() / 1000 - t) / 60)); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 const localDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -67,12 +67,35 @@ function hero(p, full) {
 }
 
 const VIEWS = {
+  today() {
+    if (!brief) return [el('p', 'empty', 'Nothing here yet. Check back later.')];
+    const total = brief.cards.length, deck = el('div', 'deck'), bars = el('div', 'steps', ...brief.cards.map(() => el('i')));
+    const day = localDay(brief.day).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' });
+    bars.setAttribute('aria-hidden', 'true'); deck.tabIndex = 0; deck.setAttribute('aria-label', 'Swipe or use the arrow keys');
+    const go = i => deck.children[i]?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    const cards = brief.cards.map((c, i) => {
+      const next = el('button', 'next', i + 1 < total ? 'Next' : 'Finish'); next.type = 'button'; next.addEventListener('click', () => go(i + 1));
+      const read = link(c.url, 'Read at ' + c.source); read.className = 'read';
+      return tint(el('article', 'card', el('div', 'body', el('p', 'kick', `${c.topic}, ${day}`), el('h2', '', c.title), el('p', 'text', c.text), el('p', 'so', el('b', '', 'Why it matters'), c.why)), el('div', 'foot', read, next)), c.color);
+    });
+    const end = tint(el('article', 'card end', el('div', 'body', el('h2', '', "That's it. You're up to date."), el('p', 'text', 'These summaries are written by AI from the linked reports. Open the original before you rely on one.')),
+      el('div', 'foot', door('for-you/', 'read', 'See news for you'), door('latest/', 'read', 'See all the latest'))), 'all');
+    deck.append(...cards, end);
+    let at = -1;
+    const mark = () => { const i = Math.round(deck.scrollTop / deck.clientHeight); if (i !== at) { at = i; [...bars.children].forEach((b, n) => b.classList.toggle('on', n <= i)); } };
+    deck.addEventListener('scroll', mark, { passive: true });
+    addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key]; if (d) { e.preventDefault(); go(Math.min(total, Math.max(0, at + d))); } });
+    setTimeout(mark);
+    return [bars, deck];
+  },
   home() {
     const today = (data.daily || [])[0], used = new Set(today ? [today.url, ...today.also.map(a => a.url)] : []), picks = [], count = {}, newest = data.stories[0]?.time || 0;
     const pool = within('all').filter(s => !company(s) && s.source !== 'arXiv' && s.cats[0] !== 'other' && !used.has(s.url) && newest - s.time < 36 * 3600);
     for (const s of pool.sort((a, b) => rooms(b) - rooms(a) || b.time - a.time)) if (picks.length < 5 && (count[s.cats[0]] || 0) < 2) { picks.push(s); count[s.cats[0]] = (count[s.cats[0]] || 0) + 1; }
     const tile = (path, c, name, text) => tint(door(path, '', el('b', '', name), el('span', '', text)), c);
-    return [today ? hero(today) : null, el('h2', 'sec', 'Top stories'), el('div', '', ...picks.map(s => row(s, { say: false, more: false }))), door('latest/', 'go', 'See all the latest news'),
+    // The daily five disappear from the front page once they are more than a day old.
+    const fresh = brief && Date.now() - localDay(brief.day) < 2 * 864e5;
+    return [today ? hero(today) : null, fresh ? door('today/', 'five', el('b', '', 'Today in 5'), el('span', '', 'Five stories in plain English. Swipe through in two minutes.')) : null, el('h2', 'sec', 'Top stories'), el('div', '', ...picks.map(s => row(s, { say: false, more: false }))), door('latest/', 'go', 'See all the latest news'),
       el('div', 'tiles', tile('for-you/', 'student', 'For you', 'Student, tech or non-tech: what to know and do'), tile('india/', 'india', 'India', `${within('india').length} stories`),
         tile('layoffs/', 'layoffs', 'Layoffs', cuts ? `${nice(cuts.main.value)} tech workers laid off in ${cuts.main.as_of.slice(0, 4)}` : 'The count and the news'), tile('topics/', 'tools', 'Topics', 'Models, business, policy and more'))];
   },
@@ -164,9 +187,10 @@ async function load() {
   late.textContent = `Updates are running late. The newest stories here were collected ${ago(fresh.updated)}.`;
   document.getElementById('updated').textContent = `${fresh.stories.length} stories from ${fresh.sources.filter(s => s.ok).length} sources, updated ${ago(fresh.updated)}.`;
   // Never redraw under someone who is searching or has scrolled down.
-  if (fresh.updated === last || last && (view === 'search' || scrollY > 200)) return;
+  if (fresh.updated === last || last && (view === 'search' || view === 'today' || scrollY > 200)) return;
   data = fresh;
   if (!cuts) try { cuts = await get('layoffs.json'); } catch {}
+  if (view === 'home' || view === 'today') try { brief = await get('today.json'); } catch {}
   main.replaceChildren(...VIEWS[view]().filter(Boolean));
   last = fresh.updated;
 }

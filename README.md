@@ -25,11 +25,15 @@ In `feeds.json`, set `ai_only` to `false` for a feed that also carries other new
 
 ## Pages
 
-Home, Latest, For you, India, Layoffs, Topics (one page per subject), Story of the day and Search. `pages.py` writes the HTML files, so don't edit those by hand.
+Home, Today in 5, Latest, For you, India, Layoffs, Topics (one page per subject), Story of the day and Search. `pages.py` writes the HTML files, so don't edit those by hand.
 
 ## Visit counter
 
 Put your GoatCounter code in `COUNTER` in `pages.py`, then run `python pages.py`. Your numbers are at `https://CODE.goatcounter.com`. It also counts taps that open a story. It uses no cookies, so it cannot tell you exactly who came back.
+
+## Today in 5
+
+The five swipe cards are in `site/data/today.json`: a date and five cards, each with a colour, topic, headline, 30 to 60 words, one line on why it matters, and the source link. They are written from the articles, not collected automatically. When the date is more than a day old, the link to them disappears from the home page.
 
 ## Story of the day
 
