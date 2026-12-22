@@ -73,6 +73,34 @@ class Tests(unittest.TestCase):
         tomorrow = c.pick_daily([small, big], first, NOW + 86400)
         self.assertEqual([p["title"] for p in tomorrow], ["Small", "Big"])  # never the same pick twice
 
+    def test_layoffs(self):
+        for title, want in [("Vanta lays off 16% of staff", True), ("Company cuts 400 jobs", True), ("Flock to lay off 28% of its staff", True),
+                            ("OpenAI cuts prices for developers", False), ("AI cuts a week of work to an hour", False)]:
+            self.assertEqual(bool(c.LAYOFFS.search(title)), want, title)
+        feed = {"name": "F", "url": "f", "ai_only": False}
+        got = c.parse_feed(feed, rss(("Shop lays off 50 staff", "https://f.com/1", "x"), ("Bank lays off 90 to fund AI", "https://f.com/2", "x"),
+                                     ("Cricket", "https://f.com/3", "x")), NOW)
+        self.assertEqual([s["cats"][-1] for s in got], ["layoffs", "layoffs"])
+        self.assertEqual(got[0]["cats"], ["layoffs"])
+
+    def test_reader_picks(self):
+        items = [story(t, "News") for t in ["Company hiring freshers for AI jobs", "New AI model released", "Scams use deepfakes", "Coding tool for developers"]]
+        items.append(story("Lawsuit over ChatGPT and teen suicide", "News"))
+        items.append(story("Our hiring drive for new jobs", "Lab"))
+        picks = c.pick_for_readers(items, {"Lab"}, NOW)
+        for reader, block in picks.items():
+            topics = [p["topic"] for p in block["picks"]]
+            self.assertEqual(len(topics), len(set(topics)), reader)
+            self.assertNotIn("Lab", [p["source"] for p in block["picks"]])
+        self.assertNotIn("suicide", str(picks))
+        self.assertNotIn("Coding", [p["topic"] for p in picks["office"]["picks"]])
+
+    def test_every_topic_has_advice(self):
+        import readers as r
+        for reader, weight in r.WEIGHT.items():
+            self.assertEqual({t for t, w in weight.items() if w}, set(r.ADVICE[reader]), reader)
+            self.assertEqual(set(weight), set(r.TOPICS))
+
     def test_repeat_runs_do_not_duplicate_and_one_dead_feed_is_survived(self):
         feeds = [{"name": "Good", "url": "good", "ai_only": False}, {"name": "Dead", "url": "dead"}]
 

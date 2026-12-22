@@ -19,9 +19,12 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import feedparser
 
+from readers import pick_for_readers
+
 ROOT = Path(__file__).parent
 OUT = ROOT / "site" / "data" / "news.json"
 KEEP_DAYS = 14
+KEEP_LAYOFF_DAYS = 60
 MAX_STORIES = 1500
 SNIPPET_CHARS = 180
 USER_AGENT = "AIKhabarBot/1.0 (RSS news reader)"
@@ -57,7 +60,7 @@ RULES = [
         india|indian|indiaai|bharat|bengaluru|bangalore|mumbai|delhi|hyderabad|chennai|pune|iits?|meity|
         sarvam|krutrim|reliance|jio|tcs|infosys|wipro|upgrad|coforge|gccs?|(?:₹|\brs\.?) ?\d"""),
 ]
-LABELS = {cid: label for cid, label, _ in RULES} | {"other": "Other"}
+LABELS = {"layoffs": "Layoffs"} | {cid: label for cid, label, _ in RULES} | {"other": "Other"}
 
 
 def _compile(pattern):
@@ -71,6 +74,9 @@ AI_TERMS = _compile(r"""
     ai|a\.i\.|artificial intelligence|machine learning|deep learning|llms?|gpt[-\w.]*|chatgpt|openai|anthropic|
     claude|gemini|deepmind|copilot|chatbots?|agentic|ai agents?|generative|neural networks?|robots?|robotics|
     gpus?|language models?|hugging face|mistral|deepseek|perplexity|nvidia|foundation models?|transformers?""")
+LAYOFFS = re.compile(r"""(?<!\w)(?:lay(?:s|ing)?[ -]?offs?|laid[ -]off|job (?:cuts?|losses)|
+    (?:cuts?|cutting|slash(?:es|ing)?|axes|sheds?) (?:\w+ ){0,3}?(?:[\d,.]+ ?%|jobs|staff|roles|workers|employees|workforce)|
+    workforce reductions?|retrench\w*|downsiz\w+)(?!\w)""".replace("\n    ", ""), re.I)
 # Specific subjects win ties over broad ones.
 PRIORITY = ["robotics", "policy", "chips", "business", "research", "models", "tools"]
 
@@ -174,6 +180,7 @@ def group_stories(stories, official=()):
         groups.setdefault(g, []).append(art)
     out = []
     for members in groups.values():
+        extra = [tag for tag in ("india", "layoffs") if any(tag in a["cats"] for a in members)]
         # Lead with a newsroom's report when there is one, then the earliest.
         members.sort(key=lambda a: (a["source"] in official, a["time"]))
         main, also, seen = members[0], [], {members[0]["source"]}
@@ -181,7 +188,8 @@ def group_stories(stories, official=()):
             if art["source"] not in seen:
                 seen.add(art["source"])
                 also.append({k: art[k] for k in ARTICLE_KEYS})
-        out.append({"id": hashlib.sha1(main["url"].encode()).hexdigest()[:12], **main, "also": also})
+        out.append({"id": hashlib.sha1(main["url"].encode()).hexdigest()[:12], **main, "also": also,
+                    "cats": main["cats"][:1] + [tag for tag in extra if tag != main["cats"][0]]})
     return sorted(out, key=lambda s: -s["time"])
 
 
@@ -203,7 +211,7 @@ def pick_daily(stories, old, now):
 
     def best(pool, day):
         used = set().union(*(urls(p) for d, p in picks.items() if d != day))
-        pool = [s for s in pool if s["source"] != "arXiv" and s["cats"][0] != "other" and not urls(s) & used]
+        pool = [s for s in pool if s["source"] != "arXiv" and s["cats"][0] not in ("other", "layoffs") and not urls(s) & used]
         return max(pool, key=lambda s: (size(s), s["time"]), default=None)
 
     for back in range(6, 0, -1):  # fill days that have no pick yet, if a story clearly led that day
@@ -228,16 +236,21 @@ def parse_feed(feed, raw, now):
         if not title or not url:
             continue
         text = clean_text(entry.get("summary"))
-        if not feed.get("ai_only") and not is_ai(title, text):
+        layoffs = bool(feed.get("layoffs") or LAYOFFS.search(title))
+        about_ai = feed.get("ai_only") or is_ai(title, text)
+        if not about_ai and not layoffs:
             continue
         stamp = entry.get("published_parsed") or entry.get("updated_parsed")
         when = min(calendar.timegm(stamp), now) if stamp else now
-        if when < now - KEEP_DAYS * 86400:
+        if when < now - (KEEP_LAYOFF_DAYS if layoffs else KEEP_DAYS) * 86400:
             continue
+        # Layoffs that have nothing to do with AI appear only in the Layoffs tab.
+        cats = categorise(title, text[:600], feed.get("hint"), feed.get("force")) if about_ai else []
+        cats += ["layoffs"] * layoffs
         stories.append({
             "id": hashlib.sha1(url.encode()).hexdigest()[:12], "title": title, "url": url,
-            "source": feed["name"], "time": int(when), "snippet": snippet(entry.get("summary")),
-            "cats": categorise(title, text[:600], feed.get("hint"), feed.get("force")), "also": [],
+            "source": feed.get("source", feed["name"]), "time": int(when), "snippet": snippet(entry.get("summary")),
+            "cats": cats, "also": [],
         })
     stories.sort(key=lambda s: -s["time"])
     return stories[: feed.get("max", 60)]
@@ -261,16 +274,16 @@ def collect(feeds, old=(), now=None, get=download):
     with ThreadPoolExecutor(8) as pool:
         results = list(pool.map(one, feeds))
     fresh = [s for _, stories, _ in results for s in stories]
-    cutoff = now - KEEP_DAYS * 86400
+    keep = lambda s: now - s["time"] <= (KEEP_LAYOFF_DAYS if "layoffs" in s["cats"] else KEEP_DAYS) * 86400
     # Old stories go first so an already published story keeps its place and date.
     official = {f["name"] for f in feeds if f.get("official")}
-    stories = group_stories([s for s in old if s["time"] >= cutoff] + fresh, official)[:MAX_STORIES]
+    stories = group_stories([s for s in old if keep(s)] + fresh, official)[:MAX_STORIES]
     status = [{"name": f["name"], "ok": err is None, "error": err} for f, _, err in results]
     return stories, status
 
 
-def save(path, stories, status, now, daily=()):
-    head = {"updated": now, "daily": list(daily), "categories": LABELS, "sources": status}
+def save(path, stories, status, now, daily=(), readers=None):
+    head = {"updated": now, "daily": list(daily), "readers": readers or {}, "categories": LABELS, "sources": status}
     # One story per line keeps the hourly commits tiny.
     lines = ",\n".join(json.dumps(s, ensure_ascii=False) for s in stories)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -286,7 +299,8 @@ def main():
         print("ok    " if s["ok"] else "FAILED", s["name"], s["error"] or "")
     if not any(s["ok"] for s in status):
         sys.exit("Every feed failed, so the existing news was left as it is.")
-    save(OUT, stories, status, now, pick_daily(stories, old.get("daily", []), now))
+    official = {f["name"] for f in feeds if f.get("official")}
+    save(OUT, stories, status, now, pick_daily(stories, old.get("daily", []), now), pick_for_readers(stories, official, now))
     print(f"{len(stories)} stories from {sum(s['ok'] for s in status)}/{len(status)} sources")
 
 

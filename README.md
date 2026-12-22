@@ -27,6 +27,14 @@ Each day (India time) the site picks the story that most publishers are covering
 
 Feeds marked `official` are a company's or lab's own posts. When a newsroom covers the same news, its headline leads.
 
+## Picks for students, tech and non-tech workers
+
+`readers.py` holds the topics, how much each kind of reader cares about them, and the tips. Tips are general advice written per topic, so keep them true for any story on that topic.
+
+## Layoffs counter
+
+The big numbers are in `site/data/layoffs.json` with a date and source. They do **not** update by themselves. TrueUp changes daily, and Challenger, Gray & Christmas reports monthly. The layoff news below the counter does update every hour.
+
 ## Run it on a computer
 
 ```
