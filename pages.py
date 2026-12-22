@@ -11,6 +11,8 @@ from pathlib import Path
 from collect import LABELS
 
 SITE = Path(__file__).parent / "site"
+# Your GoatCounter code: the first part of https://CODE.goatcounter.com. Empty means visits are not counted.
+COUNTER = ""
 TOPICS = {
     "models": "New AI models and what they can do.",
     "research": "What scientists and labs are finding out.",
@@ -62,6 +64,8 @@ def page(folder, view, cat, heading, line):
     bar = "".join(f'<a href="{root}{f + "/" if f else ""}"{here(f)}>{icon(f or "home")}{name}</a>' for f, name in MENU if f != "layoffs")
     title = "AI Khabar" if view == "home" else f"{heading} | AI Khabar"
     head = "" if view == "home" else f'<div class="head"><div class="in"><h1>{html.escape(heading)}</h1><p>{html.escape(line)}</p></div></div>\n'
+    counter = f'\n<script data-goatcounter="https://{COUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if COUNTER else ""
+    privacy = "<p>Visits are counted without cookies, using GoatCounter.</p>" if COUNTER else ""
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -74,13 +78,13 @@ def page(folder, view, cat, heading, line):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <link rel="stylesheet" href="{root}{asset("app.css")}">
-<script src="{root}{asset("app.js")}" defer></script>
+<script src="{root}{asset("app.js")}" defer></script>{counter}
 </head>
 <body data-view="{view}" data-cat="{cat}" data-root="{root}">
 <header class="top"><div class="in"><a class="logo" href="{root}">AI Khabar</a><nav class="menu" aria-label="Main">{top}</nav><a class="find" href="{root}search/" aria-label="Search">{icon("search")}</a></div></header>
 <p class="late" id="late" role="status" hidden></p>
 {head}<main id="main" class="in"><p class="wait">Loading the latest AI news</p></main>
-<footer><div class="in"><p id="updated"></p><p>AI Khabar links to the original publishers, who own their headlines and articles. Stories are sorted automatically, so a few will be in the wrong place.</p><p><a href="https://github.com/ironman8318/ai-khabar/issues/new">Report a mistake or ask for a removal</a></p></div></footer>
+<footer><div class="in"><p id="updated"></p><p>AI Khabar links to the original publishers, who own their headlines and articles. Stories are sorted automatically, so a few will be in the wrong place.</p><p><a href="https://github.com/ironman8318/ai-khabar/issues/new">Report a mistake or ask for a removal</a></p>{privacy}</div></footer>
 <nav class="bar" aria-label="Main">{bar}</nav>
 </body>
 </html>

@@ -27,6 +27,10 @@ In `feeds.json`, set `ai_only` to `false` for a feed that also carries other new
 
 Home, Latest, For you, India, Layoffs, Topics (one page per subject), Story of the day and Search. `pages.py` writes the HTML files, so don't edit those by hand.
 
+## Visit counter
+
+Put your GoatCounter code in `COUNTER` in `pages.py`, then run `python pages.py`. Your numbers are at `https://CODE.goatcounter.com`. It also counts taps that open a story. It uses no cookies, so it cannot tell you exactly who came back.
+
 ## Story of the day
 
 Each day (India time) the site picks the story that most news sites are covering, and keeps the past week's picks. Company blogs do not count. A story needs at least two news sites, so on a quiet day the last pick stays up. Today's pick changes only if another story gets at least two more news sites. The rules are in `pick_daily` in `collect.py`. Reports of the same event are grouped by `group_stories`.

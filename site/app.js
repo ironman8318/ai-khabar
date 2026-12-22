@@ -148,6 +148,12 @@ if (cat && cat !== 'all') document.querySelector('.head')?.style.setProperty('--
 const moved = { '#foryou': 'for-you/', '#india': 'india/', '#layoffs': 'layoffs/', '#all': 'latest/' }[location.hash] || (/^#(models|research|business|policy|tools|chips|robotics|other)$/.test(location.hash) ? `topics/${location.hash.slice(1)}/` : '');
 if (view === 'home' && moved) location.replace(root + moved);
 
+// Counts taps that open a story, by page. Does nothing when the visit counter is off or blocked.
+document.addEventListener('click', e => {
+  const a = e.target.closest('main a[target="_blank"]');
+  if (a) try { window.goatcounter?.count({ path: 'story-opened-from-' + (cat && cat !== 'all' ? cat : view), title: 'Story opened', event: true }); } catch {}
+});
+
 const get = async name => { const res = await fetch(root + 'data/' + name, { cache: 'no-cache' }); if (!res.ok) throw new Error(res.status); return res.json(); };
 async function load() {
   let fresh;
