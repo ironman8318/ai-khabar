@@ -21,6 +21,12 @@ The site appears at `https://ironman8318.github.io/ai-khabar/` and then updates 
 
 In `feeds.json`, set `ai_only` to `false` for a feed that also carries other news, and only its AI stories are kept. `max` limits how many stories one feed can add per run.
 
+## Story of the day
+
+Each day (India time) the site picks the story that most publishers are covering, and keeps the past week's picks. Today's pick changes only if another story gets at least two more publishers. The rules are in `pick_daily` in `collect.py`. Reports of the same event are grouped by `group_stories`.
+
+Feeds marked `official` are a company's or lab's own posts. When a newsroom covers the same news, its headline leads.
+
 ## Run it on a computer
 
 ```

@@ -6,108 +6,185 @@
 <meta name="description" content="Every AI story worth knowing, collected hourly from labs, newsrooms and researchers, and sorted by category.">
 <!--page-->
 <title>AI Khabar</title>
-<meta name="claude:search" content="A news site that gathers AI stories from many publishers and sorts them by category: models, research, funding, policy, tools, chips, robotics and India. Readers tap a category, search or pick a source, and open the original article. White and black with a yellow lead story. Also an AI news aggregator or feed reader.">
+<meta name="theme-color" content="#ffe600">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffe600'/%3E%3Cpath d='M7 9h18M7 16h18M7 23h10' stroke='%23111' stroke-width='4'/%3E%3C/svg%3E">
+<meta name="claude:search" content="A news site that gathers AI stories from many publishers, groups reports of the same event and sorts them by category. Readers see a story of the day, tap a colour-coded category, search or pick a source, and open the original article. Bright yellow with heavy condensed headlines and a moving ticker. Also an AI news aggregator or feed reader.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f3f3ef);--soft:light-dark(#5a5a55,#b0b0a8);--plane:light-dark(#d8d8d4,#2c2c2a);--line:light-dark(#d8d8d4,#3a3a37);--hot:#ffe600}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151514);--ink:light-dark(#111,#f5f5f0);--soft:light-dark(#595954,#b3b3ab);--card:light-dark(#f3f3ee,#232321);--line:light-dark(#dcdcd6,#383835);--hot:#ffe600;--k:#111;
+--models:#8fb0ff;--research:#4fdcc0;--business:#97e35f;--policy:#ff8674;--tools:#7ad7ff;--chips:#c8a6ff;--robotics:#ff9ccf;--india:#ffb454;--other:#cfcfc9;--all:#ffe600}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:3px}
-h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+h1,h2,h3,p,ul{margin:0;padding:0;overflow-wrap:break-word}
+h1,h2,.big{font-stretch:75%;font-weight:850;letter-spacing:-.01em;line-height:1}
 .band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .in{max-width:1240px;margin:auto}
 :focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
-header .in{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;padding-block:20px 16px}
-h1{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.tag{display:inline-block;background:var(--c);color:var(--k);font-size:13px;font-weight:650;line-height:1;padding:6px 9px;border-radius:99px;white-space:nowrap}
 .meta{color:var(--soft);font-size:14px}
-.top .in{display:grid;grid-template-columns:3fr 2fr}
-.lead{background:var(--hot);color:#111;padding:clamp(20px,3vw,40px);display:flex;flex-direction:column;justify-content:space-between;gap:48px;min-height:300px}
-.lead h2{font-size:clamp(30px,4.2vw,52px);line-height:1.05;font-weight:500;letter-spacing:-.025em;text-wrap:balance}
-.lead .meta{color:#33330a}
-.next{background:var(--plane);padding:clamp(16px,2vw,28px);display:flex;flex-direction:column;justify-content:space-between;gap:16px}
-.next h3{font-size:17px;line-height:1.3;font-weight:500}
-nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:2;border-bottom:1px solid var(--line);margin-top:20px}
-.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-.tabs a{flex:none;padding:12px 10px;min-height:48px;border-bottom:3px solid transparent;color:var(--soft);font-weight:500;white-space:nowrap}
-.tabs a:first-child{margin-left:-10px}
-.tabs a:hover{text-decoration:none;color:var(--ink)}
-.tabs a[aria-current]{color:var(--ink);border-color:var(--ink)}
-.tabs span{font-size:13px;font-weight:400;margin-left:4px}
-.find{display:flex;flex-wrap:wrap;gap:10px;padding-block:20px 4px}
-input,select,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:0;min-height:46px;padding:0 14px}
+
+/* ticker */
+.tick{background:#111;color:#fff;display:flex;align-items:stretch;overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
+.tick button{flex:none;width:48px;min-height:44px;background:var(--hot);border:0;color:#111;padding:0;display:grid;place-items:center;cursor:pointer;z-index:1}
+.tick svg{width:16px;height:16px;fill:#111}
+.run{display:flex;width:max-content;animation:run 90s linear infinite}
+.run:hover,.run:focus-within,.off .run{animation-play-state:paused}
+.run ul{display:flex;list-style:none}.run li{display:flex;align-items:center;gap:10px;padding:10px 20px 10px 0;white-space:nowrap;font-size:15px;font-weight:500}
+.run li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);margin-left:14px}
+@keyframes run{to{transform:translateX(-50%)}}
+
+/* story of the day */
+.hero{background:var(--hot);color:var(--k);padding-block:18px clamp(28px,4vw,52px);overflow:hidden}
+.hero .meta{color:#3a3700}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 20px}
+h1{font-size:32px;font-weight:900}
+.day1{display:grid;grid-template-columns:1fr 200px;gap:20px 48px;align-items:center;margin-top:clamp(24px,4vw,48px)}
+.day1 h2{font-size:clamp(40px,6.6vw,88px);line-height:.95;margin:14px 0 16px;text-wrap:balance}
+.day1 .say{font-size:18px;max-width:62ch}
+.day1 .tag{background:#111;color:#fff}
+.badge{width:200px;height:200px;animation:land .7s cubic-bezier(.2,1.5,.4,1) both}
+.badge .ring{transform-origin:100px 100px;animation:spin 28s linear infinite}
+.badge text{font-family:inherit;fill:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes land{from{transform:scale(.3) rotate(-60deg);opacity:0}to{transform:rotate(-8deg)}}
+.takes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.takes a{background:#111;color:#fff;border-radius:14px;padding:16px;font-size:16px;line-height:1.3;font-weight:500;display:flex;flex-direction:column;justify-content:space-between;gap:14px;transition:transform .15s}
+.takes a:hover{transform:translateY(-4px) rotate(-.6deg);text-decoration:none}
+.takes b{color:var(--hot);font-size:14px;font-weight:650}
+.sub{font-size:16px;font-weight:650;margin-bottom:10px}.hero .sub{margin-top:28px}
+.past{padding-block:26px 6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.past a{background:var(--c);color:var(--k);border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;transition:transform .15s}
+.past a:hover{transform:translateY(-4px) rotate(.6deg);text-decoration:none}
+.past .big{font-size:23px;font-weight:800;line-height:1.05}.past span{font-size:14px}
+
+/* categories and filters */
+nav{position:sticky;top:0;background:var(--bg);z-index:3;margin-top:16px;padding-top:env(safe-area-inset-top,0px)}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:10px;position:relative}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border-radius:99px;background:var(--c);color:var(--k);font-weight:650;font-size:15px;transition:transform .12s}
+.tabs a:hover{text-decoration:none;transform:translateY(-2px)}.tabs a:active{transform:scale(.95)}
+.tabs a[aria-current]{background:var(--ink);color:var(--bg)}
+.tabs span{font-weight:450;font-size:13px}
+.find{display:flex;flex-wrap:wrap;gap:10px;padding-block:10px 0}
+input,select,button{font:inherit;color:inherit}
+input,select{background:var(--card);border:2px solid transparent;border-radius:12px;min-height:48px;padding:0 14px}
+input:focus,select:focus{border-color:var(--ink);outline:0}
+input::placeholder{color:var(--soft);opacity:1}
 input{flex:1 1 240px}select{flex:0 1 230px}
-button{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500;cursor:pointer;padding:0 24px}
-.day{font-size:22px;font-weight:500;letter-spacing:-.01em;padding:32px 0 10px;border-bottom:2px solid var(--ink)}
-.row{display:grid;grid-template-columns:90px 1fr 190px;gap:4px 24px;padding:16px 0;border-bottom:1px solid var(--line)}
-.row h3{font-size:19px;line-height:1.3;font-weight:500;text-wrap:pretty}
-.row p{color:var(--soft);font-size:15px;margin-top:4px;max-width:68ch}
-.row .side{font-size:14px;color:var(--soft)}.row .side b{display:block;color:var(--ink);font-weight:500}
-.row time{font-size:14px;color:var(--soft);padding-top:3px}
-.also{font-size:14px;color:var(--soft);margin-top:6px}.also a{text-decoration:underline;text-underline-offset:2px}
-.more{padding:28px 0;text-align:center}.empty{padding:56px 0;font-size:19px}
-footer{background:var(--plane);margin-top:32px;padding-block:28px calc(28px + env(safe-area-inset-bottom,0px));font-size:15px}
-footer p{max-width:75ch}footer p+p{margin-top:10px}
+
+/* list */
+.day{font-size:44px;padding:40px 0 14px}
+.row{display:grid;grid-template-columns:1fr auto;gap:6px 28px;padding:18px 0;border-top:1px solid var(--line)}
+.row h3{font-size:20px;line-height:1.25;font-weight:650;text-wrap:pretty}
+.row p{font-size:15px;color:var(--soft);margin-top:5px;max-width:70ch}
+.row .side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}
+.row .also{font-size:14px;margin-top:9px}.also a{text-decoration:underline;text-underline-offset:2px;color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.row.hot{background:var(--c);color:var(--k);border:0;border-radius:18px;padding:22px clamp(16px,2.4vw,28px);margin-block:10px}
+.row.hot+.row:not(.hot){border-top:0}
+.row.hot h3{font-stretch:75%;font-weight:800;font-size:clamp(26px,3.2vw,38px);line-height:1.02}
+.row.hot :is(p,.meta,.also a){color:var(--k)}.row.hot .tag{background:var(--k);color:#fff}
+.more{padding:28px 0;text-align:center}
+.more button{background:var(--hot);color:#111;border:0;border-radius:99px;min-height:52px;padding:0 32px;font-weight:700;cursor:pointer;transition:transform .12s}.more button:hover{transform:scale(1.05)}
+.empty{padding:56px 0;font-size:20px;font-weight:600}
+footer{background:#111;color:#fff;margin-top:32px;padding-block:32px calc(32px + env(safe-area-inset-bottom,0px));font-size:15px}
+footer p{max-width:78ch}footer p+p{margin-top:10px;color:#c4c4bd}
 @media(max-width:760px){
- .top .in{grid-template-columns:1fr}.top{padding-inline:0}.lead,.next{padding-inline:max(5vw,16px)}.lead{min-height:240px;gap:32px}
- .row{grid-template-columns:1fr auto;gap:2px 16px}.row .main{grid-column:1/-1;grid-row:1}.row .side{grid-column:1}.row .side b{display:inline;margin-right:8px}.row time{padding:0}
- .row h3{font-size:18px}select{flex:1 1 100%}
+ .day1{grid-template-columns:1fr;position:relative;margin-top:22px}.badge{width:112px;height:112px;position:absolute;right:-6px;top:-14px}
+ .day1 .first{min-height:92px;padding-right:120px;display:flex;align-items:flex-start;flex-wrap:wrap}.day1 h2{margin-top:0;font-size:clamp(36px,11.2vw,60px)}.day1 .say{font-size:17px}
+ .takes,.cards{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);scroll-padding-inline:max(5vw,16px)}
+ .takes a,.past a{flex:0 0 72%;scroll-snap-align:start}
+ .row{grid-template-columns:1fr}.row .side{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;text-align:left;order:-1}.tags{order:-1}
+ .row h3{font-size:19px}.day{font-size:38px;padding-top:30px}select{flex:1 1 100%}
 }
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.tick>div{overflow-x:auto}}
 </style>
 </head>
 <body>
-<header class="band"><div class="in"><h1><a href="#all">AI Khabar</a></h1><p class="meta" id="updated">Loading the latest AI news</p></div></header>
-<section class="band top" id="top" aria-label="Top stories" hidden><div class="in"><article class="lead" id="lead"></article><div class="next" id="next"></div></div></section>
+<div class="tick" id="tick" hidden><button id="pause" aria-label="Pause the ticker"><svg viewBox="0 0 16 16"><path id="glyph" d="M3 2h3v12H3zM10 2h3v12h-3z"/></svg></button><div><div class="run" id="run"></div></div></div>
+<header class="band hero"><div class="in">
+ <div class="bar"><h1><a href="#all">AI Khabar</a></h1><p class="meta" id="updated">Loading the latest AI news</p></div>
+ <section id="top" aria-label="Story of the day" hidden></section>
+</div></header>
+<section class="band past" id="past" aria-label="Earlier stories of the day" hidden></section>
 <nav class="band" aria-label="Categories"><div class="in tabs" id="tabs"></div></nav>
 <main class="band"><div class="in">
  <div class="find"><input id="q" type="search" placeholder="Search headlines" aria-label="Search headlines"><select id="src" aria-label="Source"><option value="">All sources</option></select></div>
- <div id="list" aria-live="polite"></div>
- <div class="more"><button id="more" hidden>Show more</button></div>
+ <div id="list"></div>
+ <div class="more"><button id="more" hidden>Show more stories</button></div>
 </div></main>
-<footer class="band"><div class="in"><p id="note" hidden></p><p>AI Khabar links to the original publishers, who own their headlines and articles. Categories are assigned automatically, so a few will be off.</p><p id="sources"></p></div></footer>
+<footer class="band"><div class="in"><p>AI Khabar links to the original publishers, who own their headlines and articles.</p><p>The story of the day is the one most publishers are covering. Categories are assigned automatically, so a few will be off.</p><p id="sources"></p></div></footer>
 <script>
 {
 const $ = id => document.getElementById(id), PAGE = 50;
 // Feed text is untrusted: everything goes in through textContent, never as HTML.
 const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter(k => k != null)); return n; };
-const link = (url, text) => { const a = el('a', '', text); if (/^https?:\/\//i.test(url)) a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; };
-let data = { stories: [], categories: {}, sources: [] }, cat = 'all', shown = PAGE;
+const link = (url, ...kids) => { const a = el('a', '', ...kids); if (/^https?:\/\//i.test(url)) a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; };
+const tint = (n, c) => { n.style.setProperty('--c', `var(--${data.categories[c] ? c : 'other'})`); return n; };
+const tag = c => tint(el('span', 'tag', data.categories[c] || c), c);
+let data = { stories: [], categories: {}, sources: [], daily: [] }, cat = 'all', shown = PAGE;
 
 const ago = t => { const m = Math.max(1, Math.round((Date.now() / 1000 - t) / 60)); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
-const dayName = t => {
-  const d = new Date(t * 1000), now = new Date(), start = x => new Date(x.getFullYear(), x.getMonth(), x.getDate());
+const dayName = (d, short) => {
+  const now = new Date(), start = x => new Date(x.getFullYear(), x.getMonth(), x.getDate());
   const diff = Math.round((start(now) - start(d)) / 864e5);
-  return diff <= 0 ? 'Today' : diff === 1 ? 'Yesterday' : d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+  return diff <= 0 ? 'Today' : diff === 1 ? 'Yesterday' : d.toLocaleDateString('en-IN', { weekday: short ? 'short' : 'long', day: 'numeric', month: short ? 'short' : 'long' });
 };
-const labels = s => s.cats.map(c => data.categories[c] || c).join(', ');
+const localDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const sites = n => n === 1 ? '1 site' : n + ' sites';
 
 function matches(s, anyCat) {
   const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), src = $('src').value;
-  const hay = (s.title + ' ' + s.snippet + ' ' + s.source).toLowerCase();
+  const hay = [s, ...s.also].map(a => a.title + ' ' + a.snippet + ' ' + a.source).join(' ').toLowerCase();
   return (anyCat || cat === 'all' || s.cats.includes(cat)) && (!src || s.source === src || s.also.some(a => a.source === src)) && words.every(w => hay.includes(w));
 }
 
-function drawTop() {
-  // Widest coverage first, then newest. Research papers and lab blogs rarely lead a front page.
-  const newest = data.stories[0]?.time || 0;
-  const pool = data.stories.filter(s => newest - s.time < 36 * 3600 && s.source !== 'arXiv' && s.cats[0] !== 'other');
-  const best = pool.sort((a, b) => b.also.length - a.also.length || b.time - a.time), picks = [], used = {};
-  for (const s of best) if (picks.length < 5 && (used[s.cats[0]] || 0) < 2) { picks.push(s); used[s.cats[0]] = (used[s.cats[0]] || 0) + 1; }
-  $('top').hidden = picks.length < 5 || cat !== 'all' || $('q').value || $('src').value;
-  if (picks.length < 5) return;
-  const meta = s => el('p', 'meta', `${s.source}, ${ago(s.time)}`);
-  $('lead').replaceChildren(el('p', 'meta', labels(picks[0])), el('h2', '', link(picks[0].url, picks[0].title)), meta(picks[0]));
-  $('next').replaceChildren(...picks.slice(1).map(s => el('article', '', el('h3', '', link(s.url, s.title)), meta(s))));
+function badge(n) {
+  const NS = 'http://www.w3.org/2000/svg', mk = (t, at, ...kids) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); e.append(...kids); return e; };
+  let pts = '';
+  for (let i = 0; i < 48; i++) { const r = i % 2 ? 90 : 99, a = i * Math.PI / 24; pts += `${(100 + r * Math.cos(a)).toFixed(1)},${(100 + r * Math.sin(a)).toFixed(1)} `; }
+  const on = mk('textPath', { href: '#arc', textLength: 408 }, 'Story of the day \u2022 Story of the day \u2022 ');
+  return mk('svg', { class: 'badge', viewBox: '0 0 200 200', 'aria-hidden': 'true' },
+    mk('g', { class: 'ring' }, mk('polygon', { points: pts, fill: '#e8352b' }), mk('path', { id: 'arc', d: 'M100 100m-66 0a66 66 0 1 1 132 0a66 66 0 1 1 -132 0', fill: 'none' }), mk('text', { 'font-size': 19, 'font-weight': 700 }, on)),
+    mk('text', { x: 100, y: 114, 'text-anchor': 'middle', 'font-size': 62, 'font-weight': 900 }, String(n)),
+    mk('text', { x: 100, y: 134, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 600 }, n === 1 ? 'site' : 'sites'));
+}
+
+function drawDaily() {
+  const [now, ...old] = data.daily || [];
+  $('top').hidden = $('past').hidden = true;
+  if (!now) return;
+  const n = 1 + now.also.length, main = el('div', '', el('div', 'first', el('span', 'tag', 'Story of the day, ' + localDay(now.day).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' }))),
+    el('h2', '', link(now.url, now.title)), now.snippet ? el('p', 'say', now.snippet) : null, el('p', 'meta', `${now.source}, ${ago(now.time)}`));
+  main.lastChild.style.marginTop = '12px';
+  $('top').replaceChildren(el('div', 'day1', main, badge(n)));
+  if (now.also.length) $('top').append(el('h3', 'sub', 'How others are telling it'), el('div', 'takes', ...now.also.slice(0, 6).map(a => link(a.url, el('span', '', a.title), el('b', '', a.source)))));
+  $('top').hidden = false;
+  if (old.length) {
+    $('past').replaceChildren(el('div', 'in', el('h3', 'sub', 'Earlier stories of the day'), el('div', 'cards', ...old.slice(0, 5).map(p => tint(link(p.url, el('span', 'big', p.title), el('span', '', `${dayName(localDay(p.day), true)}, ${sites(1 + p.also.length)}`)), p.cats[0])))));
+    $('past').hidden = false;
+  }
+}
+
+function drawTicker() {
+  const items = data.stories.filter(s => s.source !== 'arXiv').slice(0, 14), copy = hide => {
+    const ul = el('ul', '', ...items.map(s => { const a = link(s.url, s.title); if (hide) a.tabIndex = -1; return tint(el('li', '', a), s.cats[0]); }));
+    if (hide) ul.setAttribute('aria-hidden', 'true');
+    return ul;
+  };
+  $('tick').hidden = items.length < 6;
+  $('run').replaceChildren(copy(false), copy(true));
 }
 
 function drawTabs() {
   const pool = data.stories.filter(s => matches(s, true));
-  const tabs = [['all', 'All'], ...Object.entries(data.categories)];
-  $('tabs').replaceChildren(...tabs.map(([id, name]) => {
+  $('tabs').replaceChildren(...[['all', 'All'], ...Object.entries(data.categories)].map(([id, name]) => {
     const a = el('a', '', name, el('span', '', String(id === 'all' ? pool.length : pool.filter(s => s.cats.includes(id)).length)));
-    a.href = '#' + id; if (id === cat) a.setAttribute('aria-current', 'page');
+    a.href = '#' + id; a.style.setProperty('--c', `var(--${id})`); if (id === cat) a.setAttribute('aria-current', 'page');
     return a;
   }));
 }
@@ -116,41 +193,55 @@ function drawList() {
   const found = data.stories.filter(s => matches(s)), out = [];
   let day = '';
   for (const s of found.slice(0, shown)) {
-    const d = dayName(s.time);
+    const d = dayName(new Date(s.time * 1000));
     if (d !== day) out.push(el('h2', 'day', day = d));
-    const also = s.also.length ? el('p', 'also', 'Also at ', ...s.also.flatMap((a, i) => [i ? ', ' : '', link(a.url, a.source)])) : null;
-    out.push(el('article', 'row', el('time', '', ago(s.time)), el('div', 'main', el('h3', '', link(s.url, s.title)), s.snippet ? el('p', '', s.snippet) : null, also), el('div', 'side', el('b', '', s.source), labels(s))));
+    const also = s.also.length ? el('p', 'also', 'Also at ', ...s.also.flatMap((a, i) => { const l = link(a.url, a.source); l.title = a.title; return [i ? ', ' : '', l]; })) : null;
+    out.push(tint(el('article', s.also.length > 1 ? 'row hot' : 'row', el('div', '', el('h3', '', link(s.url, s.title)), s.snippet ? el('p', '', s.snippet) : null, also),
+      el('div', 'side', el('div', 'tags', ...s.cats.map(tag)), el('span', 'meta', `${s.source}, ${ago(s.time)}`))), s.cats[0]));
   }
   if (!found.length) out.push(el('p', 'empty', data.stories.length ? 'No stories match. Try another word, source or category.' : 'No stories yet. They appear after the first update runs.'));
   $('list').replaceChildren(...out);
   $('more').hidden = found.length <= shown;
 }
-const draw = () => { drawTop(); drawTabs(); drawList(); };
+const draw = () => { drawTabs(); drawList(); };
 
-function route() {
+function route(jump) {
   const id = location.hash.slice(1);
-  cat = data.categories[id] ? id : 'all'; shown = PAGE; draw();
+  cat = data.categories[id] ? id : 'all'; draw();
   const cur = $('tabs').querySelector('[aria-current]');
-  if (cur) $('tabs').scrollLeft = cur.offsetLeft - $('tabs').offsetLeft - 40;
+  if (cur) $('tabs').scrollLeft = cur.offsetLeft - 40;
+  // A category opens on its own stories, not on the front page above them.
+  if (jump && cat !== 'all') scrollTo({ top: $('list').getBoundingClientRect().top + scrollY - 130 });
+  else if (jump) scrollTo({ top: 0 });
 }
-addEventListener('hashchange', route);
+addEventListener('hashchange', () => { shown = PAGE; route(true); });
 $('q').addEventListener('input', () => { shown = PAGE; draw(); });
 $('src').addEventListener('change', () => { shown = PAGE; draw(); });
 $('more').addEventListener('click', () => { shown += PAGE; drawList(); });
+$('pause').addEventListener('click', () => {
+  const off = $('tick').classList.toggle('off');
+  $('glyph').setAttribute('d', off ? 'M4 2l10 6-10 6z' : 'M3 2h3v12H3zM10 2h3v12h-3z');
+  $('pause').setAttribute('aria-label', off ? 'Play the ticker' : 'Pause the ticker');
+});
 
+let last = 0;
 async function load() {
+  let fresh;
   try {
     const res = await fetch('data/news.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error(res.status);
-    data = await res.json();
-  } catch { $('updated').textContent = 'The news could not be loaded. Check your connection and reload.'; return; }
+    fresh = await res.json();
+  } catch { if (!last) $('updated').textContent = 'The news could not be loaded. Check your connection and reload.'; return; }
+  const first = !last;
+  data = fresh;
   const names = [...new Set(data.stories.flatMap(s => [s.source, ...s.also.map(a => a.source)]))].sort(), pick = $('src').value;
+  $('updated').textContent = `${data.stories.length} stories from ${names.length} sources, updated ${ago(data.updated)}`;
+  if (data.updated === last) return; // nothing new, so leave the reader's place alone
+  last = data.updated;
   $('src').replaceChildren(new Option('All sources', ''), ...names.map(n => new Option(n, n)));
   $('src').value = names.includes(pick) ? pick : '';
-  $('updated').textContent = `${data.stories.length} stories from ${names.length} sources, updated ${ago(data.updated)}`;
-  $('note').hidden = !data.note; $('note').textContent = data.note || '';
   $('sources').textContent = 'Sources: ' + data.sources.filter(s => s.ok).map(s => s.name).join(', ') + '.';
-  route();
+  drawDaily(); drawTicker(); route(first && location.hash.length > 1);
 }
 load();
 setInterval(() => { if (!document.hidden) load(); }, 15 * 60e3);

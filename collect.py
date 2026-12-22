@@ -7,10 +7,12 @@ import calendar
 import hashlib
 import html
 import json
+import math
 import re
 import sys
 import time
 import urllib.request
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -72,8 +74,9 @@ AI_TERMS = _compile(r"""
 # Specific subjects win ties over broad ones.
 PRIORITY = ["robotics", "policy", "chips", "business", "research", "models", "tools"]
 
-STOP = set("a an the of to in on for and or with by at from is are be its it as how why what new says after over into".split())
-
+STOP = set("""a an the of to in on for and or with by at from is are be its it as how why what new says after over
+    into ai can now has have will this that their your you we our more than but not up out about amid""".split())
+IST = 19800  # India time, seconds ahead of UTC: the story of the day changes at midnight in India
 
 def clean_text(raw):
     text = re.sub(r"<(script|style)\b.*?</\1>", " ", raw or "", flags=re.S | re.I)
@@ -119,34 +122,100 @@ def categorise(title, text, hint=None, force=None):
     return [main, "india"] if india else [main]
 
 
-def title_words(title):
-    return {w for w in re.findall(r"\w+", title.lower()) if w not in STOP}
+def words(text):
+    """Meaningful words of a headline, with simple endings and British spellings evened out."""
+    out = set()
+    for w in re.findall(r"\d+(?:\.\d+)+|\w+", re.sub(r"['’]s\b", "", text.lower())):
+        if w not in STOP:
+            w = re.sub(r"is(e|ed|es|ing)$", r"iz\1", w) if len(w) > 6 else w
+            out.add(re.sub(r"(ing|ed|es|s|e)$", "", w) if len(w) > 4 else w)
+    return out
 
 
-def same_story(a, b):
-    """Two headlines about one story: mostly shared words, published within two days."""
-    if abs(a["time"] - b["time"]) > 2 * 86400:
-        return False
-    wa, wb = title_words(a["title"]), title_words(b["title"])
-    shared = len(wa & wb)
-    return shared >= 4 and shared / len(wa | wb) >= 0.55
+ARTICLE_KEYS = ("title", "url", "source", "time", "snippet")
 
 
-def merge_duplicates(stories):
-    kept, seen_urls = [], set()
-    for story in sorted(stories, key=lambda s: s["time"]):  # earliest report becomes the main link
-        if story["url"] in seen_urls:
-            continue
-        seen_urls.add(story["url"])
-        twin = next((k for k in reversed(kept) if story["source"] != k["source"] and same_story(k, story)), None)
-        links = [{"source": story["source"], "url": story["url"]}] + story.get("also", [])
-        if twin:
-            have = {twin["source"]} | {x["source"] for x in twin["also"]}
-            twin["also"] += [x for x in links if x["source"] not in have]
-        else:
-            kept.append({**story, "also": list(story.get("also", []))})
-        seen_urls.update(x["url"] for x in links)
-    return sorted(kept, key=lambda s: -s["time"])
+def group_stories(stories, official=()):
+    """Joins reports of one event from different publishers into one story.
+
+    Rare shared words (a product name, a person) count for more than common ones.
+    Groups found on an earlier run stay together.
+    """
+    arts, group_of, by_url = [], [], {}
+    for n, story in enumerate(stories):
+        for art in [story, *story.get("also", [])]:
+            if art["url"] in by_url:
+                continue
+            by_url[art["url"]] = len(arts)
+            arts.append({k: art.get(k, "") for k in ARTICLE_KEYS} | {"cats": story["cats"]})
+            group_of.append(n)
+    heads = [words(a["title"]) for a in arts]
+    bodies = [words(a["title"] + " " + a["snippet"]) for a in arts]
+    freq = Counter(w for body in bodies for w in body)
+    weight = {w: math.log(1 + max(len(arts), 50) / f) for w, f in freq.items()}
+    total = lambda ws: sum(weight[w] for w in ws)
+
+    def same(i, j):
+        shared = heads[i] & heads[j]
+        if len(shared) < 2 or abs(arts[i]["time"] - arts[j]["time"]) > 2.5 * 86400:
+            return False
+        score = total(shared) / min(total(heads[i]), total(heads[j]))
+        score += total(bodies[i] & bodies[j]) / math.sqrt(total(bodies[i]) * total(bodies[j]))
+        return score >= (0.57 if len(shared) >= 3 else 0.93)
+
+    for i in range(len(arts)):
+        for j in range(i):
+            if group_of[i] != group_of[j] and arts[i]["source"] != arts[j]["source"] and same(i, j):
+                old, new = group_of[i], group_of[j]
+                group_of = [new if g == old else g for g in group_of]
+
+    groups = {}
+    for art, g in zip(arts, group_of):
+        groups.setdefault(g, []).append(art)
+    out = []
+    for members in groups.values():
+        # Lead with a newsroom's report when there is one, then the earliest.
+        members.sort(key=lambda a: (a["source"] in official, a["time"]))
+        main, also, seen = members[0], [], {members[0]["source"]}
+        for art in members[1:]:
+            if art["source"] not in seen:
+                seen.add(art["source"])
+                also.append({k: art[k] for k in ARTICLE_KEYS})
+        out.append({"id": hashlib.sha1(main["url"].encode()).hexdigest()[:12], **main, "also": also})
+    return sorted(out, key=lambda s: -s["time"])
+
+
+def day_of(stamp):
+    return time.strftime("%Y-%m-%d", time.gmtime(stamp + IST))
+
+
+def pick_daily(stories, old, now):
+    """One story of the day: the one most publishers cover, then the newest. Earlier picks are kept for a week."""
+    urls = lambda s: {s["url"], *(a["url"] for a in s["also"])}
+    size = lambda s: 1 + len(s["also"])
+    entry = lambda day, s: {"day": day, **{k: s[k] for k in (*ARTICLE_KEYS, "cats", "also")}}
+    today, picks = day_of(now), {p["day"]: p for p in old}
+    # Refresh old picks, so publishers who report later are counted too.
+    for day, pick in list(picks.items()):
+        match = next((s for s in stories if urls(s) & urls(pick)), None)
+        if match and size(match) >= size(pick):
+            picks[day] = entry(day, match)
+
+    def best(pool, day):
+        used = set().union(*(urls(p) for d, p in picks.items() if d != day))
+        pool = [s for s in pool if s["source"] != "arXiv" and s["cats"][0] != "other" and not urls(s) & used]
+        return max(pool, key=lambda s: (size(s), s["time"]), default=None)
+
+    for back in range(6, 0, -1):  # fill days that have no pick yet, if a story clearly led that day
+        day = day_of(now - back * 86400)
+        found = best([s for s in stories if day_of(s["time"]) == day], day) if day not in picks else None
+        if found and size(found) >= 2:
+            picks[day] = entry(day, found)
+    found = best([s for s in stories if now - s["time"] < 36 * 3600], today)
+    # Once chosen, today's pick changes only when another story is clearly bigger.
+    if found and (today not in picks or size(found) >= size(picks[today]) + 2):
+        picks[today] = entry(today, found)
+    return [picks[d] for d in sorted(picks, reverse=True)][:7]
 
 
 def parse_feed(feed, raw, now):
@@ -194,13 +263,14 @@ def collect(feeds, old=(), now=None, get=download):
     fresh = [s for _, stories, _ in results for s in stories]
     cutoff = now - KEEP_DAYS * 86400
     # Old stories go first so an already published story keeps its place and date.
-    stories = merge_duplicates([s for s in old if s["time"] >= cutoff] + fresh)[:MAX_STORIES]
+    official = {f["name"] for f in feeds if f.get("official")}
+    stories = group_stories([s for s in old if s["time"] >= cutoff] + fresh, official)[:MAX_STORIES]
     status = [{"name": f["name"], "ok": err is None, "error": err} for f, _, err in results]
     return stories, status
 
 
-def save(path, stories, status, now, note=None):
-    head = {"updated": now, "note": note, "categories": LABELS, "sources": status}
+def save(path, stories, status, now, daily=()):
+    head = {"updated": now, "daily": list(daily), "categories": LABELS, "sources": status}
     # One story per line keeps the hourly commits tiny.
     lines = ",\n".join(json.dumps(s, ensure_ascii=False) for s in stories)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -209,14 +279,14 @@ def save(path, stories, status, now, note=None):
 
 def main():
     feeds = json.loads((ROOT / "feeds.json").read_text(encoding="utf-8"))
-    old = json.loads(OUT.read_text(encoding="utf-8"))["stories"] if OUT.exists() else []
+    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     now = int(time.time())
-    stories, status = collect(feeds, old, now)
+    stories, status = collect(feeds, old.get("stories", []), now)
     for s in status:
         print("ok    " if s["ok"] else "FAILED", s["name"], s["error"] or "")
     if not any(s["ok"] for s in status):
         sys.exit("Every feed failed, so the existing news was left as it is.")
-    save(OUT, stories, status, now)
+    save(OUT, stories, status, now, pick_daily(stories, old.get("daily", []), now))
     print(f"{len(stories)} stories from {sum(s['ok'] for s in status)}/{len(status)} sources")
 
 
