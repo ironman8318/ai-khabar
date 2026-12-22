@@ -139,6 +139,12 @@ class Tests(unittest.TestCase):
         self.assertNotIn("suicide", str(picks))
         self.assertNotIn("Coding", [p["topic"] for p in picks["office"]["picks"]])
 
+    def test_pages_are_up_to_date(self):
+        import pages
+        for spec in pages.PAGES:
+            self.assertEqual((pages.SITE / spec[0] / "index.html").read_text(encoding="utf-8"), pages.page(*spec), "run: python pages.py")
+        self.assertEqual(set(pages.TOPICS) | {"india", "layoffs"}, set(c.LABELS))
+
     def test_every_topic_has_advice(self):
         import readers as r
         for reader, weight in r.WEIGHT.items():

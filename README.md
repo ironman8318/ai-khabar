@@ -17,9 +17,15 @@ The site appears at `https://ironman8318.github.io/ai-khabar/` and then updates 
 | News sources | `feeds.json` |
 | Categories and their keywords | `RULES` in `collect.py` |
 | How long stories stay | `KEEP_DAYS` in `collect.py` |
-| Name, colours, layout | `site/index.html` |
+| Colours and layout | `site/app.css`, then run `python pages.py` |
+| What each page shows | `site/app.js`, then run `python pages.py` |
+| Page names, menus, footer | `pages.py`, then run it |
 
 In `feeds.json`, set `ai_only` to `false` for a feed that also carries other news, and only its AI stories are kept. `max` limits how many stories one feed can add per run.
+
+## Pages
+
+Home, Latest, For you, India, Layoffs, Topics (one page per subject), Story of the day and Search. `pages.py` writes the HTML files, so don't edit those by hand.
 
 ## Story of the day
 
