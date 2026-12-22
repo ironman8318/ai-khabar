@@ -1,0 +1,25 @@
+[
+  {"name": "TechCrunch", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "ai_only": true},
+  {"name": "MIT Technology Review", "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed", "ai_only": true},
+  {"name": "SiliconANGLE", "url": "https://siliconangle.com/category/ai/feed", "ai_only": true},
+  {"name": "The Decoder", "url": "https://the-decoder.com/feed/", "ai_only": true},
+  {"name": "Wired", "url": "https://www.wired.com/feed/tag/ai/latest/rss", "ai_only": true},
+  {"name": "MarkTechPost", "url": "https://www.marktechpost.com/feed/", "ai_only": true},
+  {"name": "IEEE Spectrum", "url": "https://spectrum.ieee.org/feeds/topic/artificial-intelligence.rss", "ai_only": true},
+  {"name": "The Register", "url": "https://www.theregister.com/software/ai_ml/headlines.atom", "ai_only": true},
+  {"name": "Rest of World", "url": "https://restofworld.org/feed/latest/", "ai_only": false},
+  {"name": "Analytics India Magazine", "url": "https://analyticsindiamag.com/feed/", "ai_only": false, "hint": "india"},
+
+  {"name": "OpenAI", "url": "https://openai.com/news/rss.xml", "ai_only": true, "max": 40},
+  {"name": "Google DeepMind", "url": "https://deepmind.google/blog/rss.xml", "ai_only": true, "max": 40},
+  {"name": "Mistral AI", "url": "https://mistral.ai/news/rss", "ai_only": true, "max": 40},
+  {"name": "Hugging Face", "url": "https://huggingface.co/blog/feed.xml", "ai_only": true, "max": 40},
+  {"name": "NVIDIA", "url": "https://blogs.nvidia.com/feed/", "ai_only": false},
+  {"name": "AWS Machine Learning", "url": "https://aws.amazon.com/blogs/machine-learning/feed/", "ai_only": true, "max": 20, "hint": "tools"},
+
+  {"name": "Google Research", "url": "https://research.google/blog/rss/", "ai_only": false, "hint": "research"},
+  {"name": "Microsoft Research", "url": "https://www.microsoft.com/en-us/research/feed/", "ai_only": false, "hint": "research"},
+  {"name": "MIT News", "url": "https://news.mit.edu/rss/topic/artificial-intelligence2", "ai_only": true, "hint": "research"},
+  {"name": "Berkeley AI Research", "url": "https://bair.berkeley.edu/blog/feed.xml", "ai_only": true, "hint": "research"},
+  {"name": "arXiv", "url": "https://rss.arxiv.org/rss/cs.AI", "ai_only": true, "max": 25, "force": "research"}
+]
