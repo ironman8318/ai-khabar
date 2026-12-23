@@ -149,11 +149,9 @@ class Tests(unittest.TestCase):
         brief = json.loads((c.ROOT / "site/data/today.json").read_text(encoding="utf-8"))
         self.assertRegex(brief["day"], r"^\d{4}-\d\d-\d\d$")
         self.assertEqual(len(brief["cards"]), 5)
-        colors = (c.ROOT / "site/app.css").read_text(encoding="utf-8")
         for card in brief["cards"]:
             self.assertTrue(all(card[k].strip() for k in ("topic", "title", "text", "why", "source")), card)
             self.assertEqual(c.clean_url(card["url"]), card["url"])
-            self.assertIn(f"--{card['color']}:", colors)
             self.assertLessEqual(len(card["title"]), 60, card["title"])
             self.assertTrue(30 <= len(card["text"].split()) <= 60, (len(card["text"].split()), card["title"]))
             self.assertLessEqual(len(card["why"].split()), 25, card["why"])

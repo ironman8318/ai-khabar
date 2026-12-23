@@ -13,6 +13,8 @@ from collect import LABELS
 SITE = Path(__file__).parent / "site"
 # Your GoatCounter code: the first part of https://CODE.goatcounter.com. Empty means visits are not counted.
 COUNTER = "tejendra"
+# The front page of all the Khabar sites
+HUB = "https://ironman8318.github.io/khabar-hub/"
 TOPICS = {
     "models": "New AI models and what they can do.",
     "research": "What scientists and labs are finding out.",
@@ -74,15 +76,15 @@ def page(folder, view, cat, heading, line):
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(line)}">
-<meta name="theme-color" content="#ffe600">
+<meta name="theme-color" content="#a9c7ff">
 <link rel="icon" href="{root}icon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@700&family=Baloo+2:wght@800&family=Mukta:wght@400;700&display=swap">
 <link rel="stylesheet" href="{root}{asset("app.css")}">
 <script src="{root}{asset("app.js")}" defer></script>{counter}
 </head>
 <body data-view="{view}" data-cat="{cat}" data-root="{root}">
-<header class="top"><div class="in"><a class="logo" href="{root}">AI Khabar</a><nav class="menu" aria-label="Main">{top}</nav><a class="find" href="{root}search/" aria-label="Search">{icon("search")}</a></div></header>
+<header class="top"><div class="in"><a class="logo" href="{root}">AI Khabar</a><nav class="menu" aria-label="Main">{top}</nav><a class="hub" href="{HUB}">All sites</a><a class="find" href="{root}search/" aria-label="Search">{icon("search")}</a></div></header>
 <p class="late" id="late" role="status" hidden></p>
 {head}<main id="main" class="in"><p class="wait">Loading the latest AI news</p></main>
 <footer><div class="in"><p id="updated"></p><p>AI Khabar links to the original publishers, who own their headlines and articles. Stories are sorted automatically, so a few will be in the wrong place.</p><p><a href="https://github.com/ironman8318/ai-khabar/issues/new">Report a mistake or ask for a removal</a></p>{privacy}</div></footer>

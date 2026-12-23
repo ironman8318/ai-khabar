@@ -17,7 +17,7 @@ The site appears at `https://ironman8318.github.io/ai-khabar/` and then updates 
 | News sources | `feeds.json` |
 | Categories and their keywords | `RULES` in `collect.py` |
 | How long stories stay | `KEEP_DAYS` in `collect.py` |
-| Colours and layout | `site/app.css`, then run `python pages.py` |
+| Colours and layout | `site/app.css`, then run `python pages.py`. It follows the same design as the Khabar Hub sites: one site colour, Baloo 2 for titles, Anek Latin for headlines |
 | What each page shows | `site/app.js`, then run `python pages.py` |
 | Page names, menus, footer | `pages.py`, then run it |
 
@@ -33,7 +33,7 @@ Put your GoatCounter code in `COUNTER` in `pages.py`, then run `python pages.py`
 
 ## Today in 5
 
-The five swipe cards are in `site/data/today.json`: a date and five cards, each with a colour, topic, headline, 30 to 60 words, one line on why it matters, and the source link. They are written from the articles, not collected automatically. When the date is more than a day old, the link to them disappears from the home page.
+The five swipe cards are in `site/data/today.json`: a date and five cards, each with a topic, headline, 30 to 60 words, one line on why it matters, and the source link. They are written from the articles, not collected automatically. When the date is more than a day old, the link to them disappears from the home page.
 
 ## Story of the day
 

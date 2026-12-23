@@ -4,7 +4,6 @@ const { view, cat, root } = document.body.dataset, main = document.getElementByI
 const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter(k => k != null)); return n; };
 const link = (url, ...kids) => { const a = el('a', '', ...kids); if (/^https?:\/\//i.test(url)) a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; };
 const door = (path, cls, ...kids) => { const a = el('a', cls, ...kids); a.href = root + path; return a; };
-const tint = (n, c) => { n.style.setProperty('--c', `var(--${c})`); return n; };
 let data, cuts = null, brief = null, last = 0;
 
 const ago = t => { const m = Math.max(1, Math.round((Date.now() / 1000 - t) / 60)); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
@@ -20,7 +19,7 @@ const rooms = s => [s, ...s.also].filter(a => !company(a)).length;
 // Layoffs unrelated to AI appear only on the Layoffs page.
 const only = s => s.cats[0] === 'layoffs';
 const within = c => data.stories.filter(s => c === 'all' ? !only(s) : s.cats.includes(c));
-const tag = c => tint(el('span', 'tag', data.categories[c] || c), data.categories[c] ? c : 'other');
+const tag = c => el('span', 'tag', data.categories[c] || c);
 const others = s => el('ul', '', ...s.also.map(a => el('li', '', link(a.url, a.title), ' ', el('b', '', a.source + (company(a) ? ' (company post)' : '')))));
 
 function row(s, { say = true, tags = true, more = true } = {}) {
@@ -48,6 +47,10 @@ function list(stories, days = true, options) {
   return box;
 }
 
+// A section: its name on a dark bar that opens the full page, then its newest headlines.
+const box = (path, name, total, stories, top) => el('section', 'box', door(path, 'name', el('h2', '', name), el('span', '', total > stories.length ? `See all ${total}` : 'Open')), top, ...stories.map(s => row(s, { say: false, more: false, tags: false })));
+const reader = () => { try { const id = localStorage.getItem('reader'); return (data.readers || {})[id]?.label ? id : null; } catch { return null; } };
+
 function badge(n) {
   const NS = 'http://www.w3.org/2000/svg', mk = (t, at, ...kids) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); e.append(...kids); return e; };
   let pts = '';
@@ -66,6 +69,8 @@ function hero(p, full) {
     full ? null : door('story-of-the-day/', 'go', `See all ${1 + p.also.length} reports`)), badge(p.newsrooms)));
 }
 
+const topicsOf = () => Object.entries(data.categories).filter(([c]) => c !== 'layoffs' && c !== 'india' && within(c).length);
+
 const VIEWS = {
   today() {
     if (!brief) return [el('p', 'empty', 'Nothing here yet. Check back later.')];
@@ -76,10 +81,10 @@ const VIEWS = {
     const cards = brief.cards.map((c, i) => {
       const next = el('button', 'next', i + 1 < total ? 'Next' : 'Finish'); next.type = 'button'; next.addEventListener('click', () => go(i + 1));
       const read = link(c.url, 'Read at ' + c.source); read.className = 'read';
-      return tint(el('article', 'card', el('div', 'body', el('p', 'kick', `${c.topic}, ${day}`), el('h2', '', c.title), el('p', 'text', c.text), el('p', 'so', el('b', '', 'Why it matters'), c.why)), el('div', 'foot', read, next)), c.color);
+      return el('article', 'card', el('div', 'body', el('p', 'kick', `${c.topic}, ${day}`), el('h2', '', c.title), el('p', 'text', c.text), el('p', 'so', el('b', '', 'Why it matters'), c.why)), el('div', 'foot', read, next));
     });
-    const end = tint(el('article', 'card end', el('div', 'body', el('h2', '', "That's it. You're up to date."), el('p', 'text', 'These summaries are written by AI from the linked reports. Open the original before you rely on one.')),
-      el('div', 'foot', door('for-you/', 'read', 'See news for you'), door('latest/', 'read', 'See all the latest'))), 'all');
+    const end = el('article', 'card end', el('div', 'body', el('h2', '', "That's it. You're up to date."), el('p', 'text', 'These summaries are written by AI from the linked reports. Open the original before you rely on one.')),
+      el('div', 'foot', door('for-you/', 'read', 'See news for you'), door('latest/', 'read', 'See all the latest')));
     deck.append(...cards, end);
     let at = -1;
     const mark = () => { const i = Math.round(deck.scrollTop / deck.clientHeight); if (i !== at) { at = i; [...bars.children].forEach((b, n) => b.classList.toggle('on', n <= i)); } };
@@ -92,12 +97,14 @@ const VIEWS = {
     const today = (data.daily || [])[0], used = new Set(today ? [today.url, ...today.also.map(a => a.url)] : []), picks = [], count = {}, newest = data.stories[0]?.time || 0;
     const pool = within('all').filter(s => !company(s) && s.source !== 'arXiv' && s.cats[0] !== 'other' && !used.has(s.url) && newest - s.time < 36 * 3600);
     for (const s of pool.sort((a, b) => rooms(b) - rooms(a) || b.time - a.time)) if (picks.length < 5 && (count[s.cats[0]] || 0) < 2) { picks.push(s); count[s.cats[0]] = (count[s.cats[0]] || 0) + 1; }
-    const tile = (path, c, name, text) => tint(door(path, '', el('b', '', name), el('span', '', text)), c);
+    for (const s of picks) used.add(s.url);
+    const newestOf = (c, n) => within(c).filter(s => !used.has(s.url) && !company(s)).slice(0, n), id = reader();
     // The daily five disappear from the front page once they are more than a day old.
     const fresh = brief && Date.now() - localDay(brief.day) < 2 * 864e5;
-    return [today ? hero(today) : null, fresh ? door('today/', 'five', el('b', '', 'Today in 5'), el('span', '', 'Five stories in plain English. Swipe through in two minutes.')) : null, el('h2', 'sec', 'Top stories'), el('div', '', ...picks.map(s => row(s, { say: false, more: false }))), door('latest/', 'go', 'See all the latest news'),
-      el('div', 'tiles', tile('for-you/', 'student', 'For you', 'Student, tech or non-tech: what to know and do'), tile('india/', 'india', 'India', `${within('india').length} stories`),
-        tile('layoffs/', 'layoffs', 'Layoffs', cuts ? `${nice(cuts.main.value)} tech workers laid off in ${cuts.main.as_of.slice(0, 4)}` : 'The count and the news'), tile('topics/', 'tools', 'Topics', 'Models, business, policy and more'))];
+    return [today ? hero(today) : null, el('div', 'own', el('p', '', id ? `You said: ${data.readers[id].label}` : 'What do you do?'), door('for-you/', '', id ? 'See my picks' : 'Make it mine')), fresh ? door('today/', 'five', el('b', '', 'Today in 5'), el('span', '', 'Five stories in plain English. Swipe through in two minutes.')) : null, el('div', 'boxes', el('section', 'box', door('latest/', 'name', el('h2', '', 'Top stories'), el('span', '', `See all ${within('all').length}`)), ...picks.map(s => row(s, { say: false, more: false }))),
+        el('div', 'boxes', box('india/', 'India', within('india').length, newestOf('india', 3)),
+          box('layoffs/', 'Layoffs', within('layoffs').length, newestOf('layoffs', 1), cuts ? el('p', 'count', el('b', '', nice(cuts.main.value)), cuts.main.label) : null)),
+        el('section', 'box wide', door('topics/', 'name', el('h2', '', 'Topics'), el('span', '', 'Open')), el('div', 'links', ...topicsOf().map(([c, name]) => door(`topics/${c}/`, '', name)))))];
   },
   list() {
     const all = within(cat), names = [...new Set(all.flatMap(s => [s.source, ...s.also.map(a => a.source)]))].sort();
@@ -111,7 +118,7 @@ const VIEWS = {
   },
   search() {
     const box = el('input'), out = el('div');
-    box.type = 'search'; box.placeholder = 'Try ChatGPT, jobs or Infosys'; box.setAttribute('aria-label', 'Search'); box.id = 'q';
+    box.type = 'search'; box.placeholder = 'Try ChatGPT, Google or Nvidia'; box.setAttribute('aria-label', 'Search'); box.id = 'q';
     const draw = () => {
       const words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
       if (!words.length) return out.replaceChildren();
@@ -123,24 +130,23 @@ const VIEWS = {
     return [el('div', 'filters', box), out];
   },
   topics() {
-    const tile = (path, c, name, n) => tint(door(path, '', el('b', '', name), el('span', '', n === 1 ? '1 story' : `${n} stories`)), c);
-    return [el('div', 'tiles many', tile('layoffs/', 'layoffs', 'Layoffs', within('layoffs').length), ...Object.entries(data.categories).filter(([c]) => c !== 'layoffs' && c !== 'india').map(([c, name]) => tile(`topics/${c}/`, c, name, within(c).length)))];
+    return [el('div', 'boxes', ...topicsOf().map(([c, name]) => box(`topics/${c}/`, name, within(c).length, within(c).slice(0, 2))), box('layoffs/', 'Layoffs', within('layoffs').length, within('layoffs').slice(0, 2)))];
   },
   foryou() {
-    const all = data.readers || {}, ids = Object.keys(all).filter(id => all[id].picks.length), box = el('div');
+    const all = data.readers || {}, ids = Object.keys(all).filter(id => all[id].picks.length), area = el('div');
     if (!ids.length) return [el('p', 'empty', 'No picks right now. Check back later.')];
     let who = null;
     try { who = localStorage.getItem('reader'); } catch {}
     const choose = id => { try { localStorage.setItem('reader', id); } catch {} show(id); };
     const show = id => {
-      const make = (i, on) => { const b = tint(el('button', '', all[i].label), i); b.type = 'button'; if (on != null) b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', () => choose(i)); return b; };
-      if (!ids.includes(id)) return box.replaceChildren(el('h2', 'sec', 'Which one are you?'), el('div', 'ask', ...ids.map(i => make(i))));
-      box.replaceChildren(el('div', 'who', ...ids.map(i => make(i, i === id))), tint(el('ol', '', ...all[id].picks.map(p => el('li', 'pick',
-        el('div', '', el('p', 'meta', `${p.topic}. ${p.source}, ${ago(p.time)}`), el('h3', '', link(p.url, p.title)), el('p', 'why', p.why)), el('p', 'do', el('b', '', 'Do this'), p.do)))), id),
+      const make = (i, on) => { const b = el('button', '', all[i].label); b.type = 'button'; if (on != null) b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', () => choose(i)); return b; };
+      if (!ids.includes(id)) return area.replaceChildren(el('h2', 'sec', 'Which one are you?'), el('div', 'ask', ...ids.map(i => make(i))));
+      area.replaceChildren(el('div', 'who', ...ids.map(i => make(i, i === id))), el('ol', '', ...all[id].picks.map(p => el('li', 'pick',
+        el('div', '', el('p', 'meta', `${p.topic}. ${p.source}, ${ago(p.time)}`), el('h3', '', link(p.url, p.title)), el('p', 'why', p.why)), el('p', 'do', el('b', '', 'Do this'), p.do)))),
         el('p', 'fine', 'Stories are picked automatically. Tips are general advice for the topic, not from the publisher.'));
     };
     show(who);
-    return [box];
+    return [area];
   },
   layoffs() {
     const out = [];
@@ -166,7 +172,6 @@ const VIEWS = {
   },
 };
 
-if (cat && cat !== 'all') document.querySelector('.head')?.style.setProperty('--c', `var(--${cat})`);
 // Addresses from the old one-page site still work.
 const moved = { '#foryou': 'for-you/', '#india': 'india/', '#layoffs': 'layoffs/', '#all': 'latest/' }[location.hash] || (/^#(models|research|business|policy|tools|chips|robotics|other)$/.test(location.hash) ? `topics/${location.hash.slice(1)}/` : '');
 if (view === 'home' && moved) location.replace(root + moved);
